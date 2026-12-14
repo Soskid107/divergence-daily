@@ -564,3 +564,27 @@ function checkExit(){
  const rail=document.querySelector('.rail');
  if(rail){let down=false,sx=0,sl=0;rail.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sl=rail.scrollLeft;});addEventListener('pointermove',e=>{if(down)rail.scrollLeft=sl-(e.clientX-sx);});addEventListener('pointerup',()=>down=false);}
 })();
+
+// Overview + menu views: hash router, deep links, back to overview
+(function(){
+ const titles={overview:"Overview",trust:"Trust check",act:"Act today",evidence:"Proof",onchain:"Pools","cohorts-sec":"Coin groups",findings:"Findings",archive:"Archive",brief:"Brief",method:"Method"};
+ const aliases={top:"overview",home:"overview",overview:"overview",trust:"trust",act:"act",evidence:"evidence",proof:"evidence",onchain:"onchain",pools:"onchain","cohorts-sec":"cohorts-sec",cohorts:"cohorts-sec",groups:"cohorts-sec",findings:"findings",archive:"archive",brief:"brief",method:"method"};
+ function routeFromHash(){const raw=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split(/[?&]/)[0];return aliases[raw]||"overview";}
+ function syncOverview(){document.querySelectorAll("[data-mirror]").forEach(el=>{const src=document.getElementById(el.dataset.mirror);if(src&&src.textContent.trim())el.textContent=src.textContent.trim();});}
+ function applyRoute(scroll){
+   const route=routeFromHash();document.body.dataset.route=route;
+   const bar=document.getElementById("viewBar"),title=document.getElementById("viewTitle");
+   if(bar)bar.hidden=route==="overview"; if(title)title.textContent=titles[route]||"";
+   document.title=(route==="overview"?"":(titles[route]+" · "))+"Divergence Daily — Is Solana's market telling the same story as its chain?";
+   document.querySelectorAll(".navlinks a,.rail a,.menu-panel a").forEach(a=>{
+     const target=aliases[(a.getAttribute("href")||"").replace(/^#\/?/,"")];const on=target===route;
+     a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+   });
+   const method=document.getElementById("method");if(method&&route==="method")method.open=true;
+   document.querySelectorAll("[data-view='"+route+"'] .reveal,[data-view='"+route+"'].reveal").forEach(el=>el.classList.add("in"));
+   syncOverview();
+   if(scroll)window.scrollTo({top:0,behavior:"instant"});
+ }
+ addEventListener("hashchange",()=>applyRoute(true));
+ applyRoute(true);requestAnimationFrame(()=>window.scrollTo(0,0));syncOverview();setInterval(syncOverview,1000);
+})();

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Divergence Daily — Is Solana's market telling the same story as its chain?</title>
 <meta name="description" content="CoinGecko breadth and concentration joined with Solana RPC network load. One verdict, three evidence cards, counter-evidence included.">
-<link rel="stylesheet" href="css/style.css"></head><body>
+<link rel="stylesheet" href="css/style.css"></head><body data-route="overview">
 <div class="glow" aria-hidden="true"></div>
 <nav class="nav" aria-label="Main">
 <a class="lockup" href="#top" aria-label="CoinGecko API by Superteam, Divergence Daily home">
@@ -10,11 +10,13 @@
 <span class="st-mark" aria-hidden="true"><i></i><i></i></span><span class="lock-word">superteam</span>
 </a>
 <span class="nav-divider" aria-hidden="true"></span>
-<a class="brand" href="#top">Divergence&nbsp;Daily</a>
-<div class="navlinks"><a href="#trust">Trust check</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Coin groups</a><a href="#findings">Findings</a><a href="#method">Method</a></div>
+<a class="brand" href="#overview">Divergence&nbsp;Daily</a>
+<div class="navlinks"><a href="#overview">Overview</a><a href="#trust">Trust check</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Coin groups</a><a href="#findings">Findings</a><a href="#method">Method</a></div>
 <div id="status" class="status"><span class="pulse"></span>Loading live data…</div>
 <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menuPanel">Menu</button>
 <div id="menuPanel" class="menu-panel" hidden>
+<a href="#overview">Overview · verdict and key numbers</a>
+<a href="#act">Act today · tools, watchlist, exit-door checker</a>
 <a href="#trust">Trust check · since yesterday, freshness, evidence</a>
 <a href="#evidence">Proof · breadth, concentration, network</a>
 <a href="#onchain">Where money actually trades</a>
@@ -25,10 +27,12 @@
 <a href="#method">Method · endpoints and limits</a>
 </div></nav>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-<nav class="rail" aria-label="Sections"><a href="#top">Verdict</a><a href="#trust">Trust</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Groups</a><a href="#findings">Findings</a><a href="#archive">Archive</a><a href="#brief">Brief</a><a href="#method">Method</a></nav>
+<nav class="rail" aria-label="Sections"><a href="#overview">Overview</a><a href="#trust">Trust</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Groups</a><a href="#findings">Findings</a><a href="#archive">Archive</a><a href="#brief">Brief</a><a href="#method">Method</a></nav>
 
 <main id="top" class="wrap">
-<header class="hero-head reveal">
+<div id="viewBar" class="view-bar" hidden><a href="#overview">← Overview</a><span id="viewTitle"></span></div>
+
+<header class="hero-head reveal" data-view="overview">
 <div class="hero-copy">
 <p class="eyebrow">Solana · Market vs Network · Daily</p>
 <h1>Solana is busy,<br>but most coins are <em>losing.</em></h1>
@@ -44,7 +48,7 @@
 </figure>
 </header>
 
-<section class="verdict reveal" aria-label="Verdict">
+<section class="verdict reveal" data-view="overview" aria-label="Verdict">
  <div class="verdict-top"><label>Verdict · market vs network</label><span class="livebadge">Published rules · editorial</span></div>
  <div id="verdict" class="verdict-big skeleton-text">—</div>
  <p id="verdictWhy" class="verdict-why"></p>
@@ -56,7 +60,21 @@
  <p class="meta"></p>
 </section>
 
-<section id="trust" class="panel reveal"><p class="eyebrow-sm">Trust check</p><h2>Since yesterday, freshness, and the evidence checklist</h2>
+<section id="overview" class="overview reveal" data-view="overview" aria-label="Overview">
+<div class="overview-head"><div><p class="eyebrow-sm">Detailed overview</p><h2>Today in one screen</h2><p class="plain-sub">The verdict and key numbers first. Open a menu item for the full proof, tools, and receipts behind each number.</p></div><a class="overview-cta" href="#act">Act today →</a></div>
+<div class="overview-grid">
+<a class="overview-card" href="#evidence"><span>Proof · Breadth</span><strong data-mirror="breadthBig">—</strong><p>How many filtered coins are up, with the 100-dot picture and distribution.</p><b>Open proof →</b></a>
+<a class="overview-card" href="#evidence"><span>Proof · Network</span><strong data-mirror="netBig">—</strong><p>Solana load from public RPC, next to market breadth and concentration.</p><b>Open proof →</b></a>
+<a class="overview-card" href="#findings"><span>Findings · Digital dollars</span><strong data-mirror="mirageBig">—</strong><p>Parked digital dollars versus the headline cap, plus attention and churn.</p><b>Open findings →</b></a>
+<a class="overview-card" href="#onchain"><span>Pools · Real trading</span><strong data-mirror="poolPlain">Loading pools…</strong><p>Busiest Solana pools, reserve depth, traders, and thin-pool warnings.</p><b>Open pools →</b></a>
+<a class="overview-card" href="#cohorts-sec"><span>Coin groups · Rotation</span><strong data-mirror="flags">Loading groups…</strong><p>DeFi, DePIN, and Memes scored against SOL, with every token receipt.</p><b>Open groups →</b></a>
+<a class="overview-card" href="#trust"><span>Trust check</span><strong>Since yesterday</strong><p>What changed, freshness, coverage, denominators, and the evidence checklist.</p><b>Open trust check →</b></a>
+<a class="overview-card" href="#act"><span>Act today · Tools</span><strong>Creator · Trader · Writer</strong><p>Action list, My coins watchlist, alerts, and the exit-door pool checker.</p><b>Open tools →</b></a>
+<a class="overview-card" href="#brief"><span>Brief · Share</span><strong>Copy in 10 seconds</strong><p>60-second script, X thread, share card, dated evidence link, and embed.</p><b>Open brief →</b></a>
+</div>
+<div class="overview-links"><a href="#archive">Archive</a><a href="#method">Method and limits</a><a href="#findings">Share card</a></div>
+</section>
+<section id="trust" class="panel reveal" data-view="trust"><p class="eyebrow-sm">Trust check</p><h2>Since yesterday, freshness, and the evidence checklist</h2>
 <p class="plain-sub">Before you share or act, check three things: what changed, how fresh and complete the data is, and whether every claim shows its denominator.</p>
 <h3>Since yesterday</h3><div id="sinceYesterday" class="diff-grid"><p class="note">Loading the day-to-day diff…</p></div>
 <div class="grid two trust-grid">
@@ -65,7 +83,7 @@
 </div>
 <p class="endpoint"><span>Data source</span> CoinGecko <code>last_updated</code> per coin + Solana RPC slot/TPS + onchain pool capture time · denominators computed here</p></section>
 
-<section id="act" class="panel reveal"><p class="eyebrow-sm">Use it today</p><h2>What can I do with this?</h2>
+<section id="act" class="panel reveal" data-view="act"><p class="eyebrow-sm">Use it today</p><h2>What can I do with this?</h2>
 <p class="plain-sub">Made for young creators, traders, and writers everywhere. Pick your lane. Get a short action list from today's numbers, watch your own coins, and check if a pool is too small for your trade before you enter.</p>
 <div class="seg" role="group" aria-label="Your lane"><button data-role="creator" class="role-btn">Creator</button><button data-role="trader" class="role-btn">Trader</button><button data-role="writer" class="role-btn">Writer</button></div>
 <ul id="actionList" class="action-list"><li>Loading today's actions…</li></ul>
@@ -79,8 +97,8 @@
 <div class="act-row"><label>Your trade $<input id="exitTrade" type="number" min="1" value="1000"></label><button id="exitBtn" type="button">Check</button></div>
 <p id="exitResult" class="exit-result" role="status">Pick a pool and trade size.</p></article></div>
 <p class="endpoint"><span>Data source</span> CoinGecko markets + onchain trending pools above · watchlist and alerts stored locally · computed by Divergence Daily, not financial advice</p></section>
-<p class="swipe-hint" aria-hidden="true">Swipe the proof cards →</p>
-<section id="evidence" class="grid heroes swipe-row">
+<p class="swipe-hint" data-view="evidence" aria-hidden="true">Swipe the proof cards →</p>
+<section id="evidence" class="grid heroes swipe-row" data-view="evidence">
  <article class="panel hero reveal"><label><span class="num">01</span> Breadth · CoinGecko</label>
   <div class="plain-rows"><span><b>What happened:</b> <span id="breadthPlain">Most coins fell over the last month.</span></span><span><b>What it means:</b> This is not a broad rally.</span><span><b>Why care:</b> Picking a random coin was likely a loss.</span></div><div id="breadthBig" class="big">—</div><div class="bar"><i id="breadthBar"></i></div><div id="coinDots" class="coin-dots" role="img" aria-label="100 coin dots showing share up over 30 days"></div><p class="note dot-legend"><span class="pos">● up in 30 days</span> · <span class="neg">● down</span> · each dot is 1 of 100 coins, scaled from the filtered sample</p><p id="breadthInsight"></p><p class="endpoint"><span>Data source</span> CoinGecko <code>GET /coins/markets?category=solana-ecosystem&amp;price_change_percentage=24h,7d,30d</code></p><p class="meta"></p></article>
  <article class="panel hero reveal"><label><span class="num">02</span> Concentration · CoinGecko</label>
@@ -89,16 +107,16 @@
   <div class="plain-rows"><span><b>What happened:</b> The Solana network itself is busy and working.</span><span><b>What it means:</b> People are using the chain, even while prices fall.</span><span><b>Why care:</b> Usage and price are telling different stories.</span></div><div id="netBig" class="big">—</div><div class="bar"><i id="netBar"></i></div><p id="netInsight"></p><p class="endpoint"><span>Data source</span> Solana RPC <code>getHealth · getSlot · getRecentPerformanceSamples · getEpochInfo · getVoteAccounts</code></p><p class="meta"></p></article>
 </section>
 
-<figure class="section-figure reveal">
+<figure class="section-figure reveal" data-view="evidence">
 <img src="assets/snapshot-overview.webp" width="1920" height="1280" loading="lazy" alt="Solana network overview: 1,502 transactions per second, 25 of 100 coins up in 30 days.">
 <figcaption>The day in one picture, 14 Dec 2026 snapshot. The live proof cards above are the source of truth when numbers move.</figcaption>
 </figure>
 
-<section class="panel chart reveal"><p class="eyebrow-sm">The distribution</p><h2 id="chartTitle">Alt 30-day returns are a left tail, not a rally</h2>
+<section class="panel chart reveal" data-view="evidence"><p class="eyebrow-sm">The distribution</p><h2 id="chartTitle">Alt 30-day returns are a left tail, not a rally</h2>
 <canvas id="hist" width="1160" height="380"></canvas>
 <p class="endpoint"><span>Data source</span> CoinGecko <code>GET /coins/markets?category=solana-ecosystem&amp;price_change_percentage=30d</code> · histogram computed here</p><p class="note">Distribution of 30d returns, filtered alts. Direct labels, zero line marked. Data by CoinGecko.</p></section>
 
-<section id="onchain" class="panel reveal"><p class="eyebrow-sm">Onchain · real Solana pools</p><h2>Where money actually trades</h2>
+<section id="onchain" class="panel reveal" data-view="onchain"><p class="eyebrow-sm">Onchain · real Solana pools</p><h2>Where money actually trades</h2>
 <p class="plain-sub">These are the busiest trading pools on Solana right now. A pool is a pot of money people trade against. Small pot, huge trading, means prices can jump hard.</p>
 <div class="plain-rows"><span><b>What happened:</b> <span id="poolPlain">Millions traded through very small pools.</span></span><span><b>What it means:</b> The action is real, but the money underneath it is thin.</span><span><b>Why care:</b> Thin pools move fast both ways. A big buy or sell can swing the price.</span></div>
 <figure class="section-figure crop-pool">
@@ -110,7 +128,7 @@
 <p class="note">“Money in pool” is the pool reserve. “People trading” is unique traders in 24h in the seeded snapshot; on a live public read it is buyers plus sellers, so one person doing both can count twice. Thin pool warning under $250k reserve, our published threshold, not a CoinGecko rating.</p>
 <p class="endpoint"><span>Data source</span> CoinGecko Analyst onchain <code>GET /api/v3/onchain/networks/solana/trending_pools</code> · verified server-side, seeded in <code>sample/onchain-snapshot.json</code>; browser tries the same endpoint publicly with no key, else shows the labelled cached snapshot. No API key is shipped in this page.</p></section>
 
-<section id="cohorts-sec" class="panel reveal"><p class="eyebrow-sm">Rotation</p><h2>Which coin groups are doing best?</h2><p class="plain-sub">DeFi means finance apps. DePIN means real-world networks like maps and wireless. Memes means joke and culture coins. Higher score means stronger lately.</p>
+<section id="cohorts-sec" class="panel reveal" data-view="cohorts-sec"><p class="eyebrow-sm">Rotation</p><h2>Which coin groups are doing best?</h2><p class="plain-sub">DeFi means finance apps. DePIN means real-world networks like maps and wireless. Memes means joke and culture coins. Higher score means stronger lately.</p>
 <p class="note formula">Score = 0.5·M24 + 0.25·M7 + 0.15·B + 0.10·A &nbsp;·&nbsp; M24 = clamp(median cohort 24h minus SOL 24h, divided by 5pp, -1, 1) &nbsp;·&nbsp;
 M7 = clamp(median 7d relative, divided by 10pp, -1, 1) &nbsp;·&nbsp; B = (breadth24 - 50) / 50 &nbsp;·&nbsp;
 A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confirmed leader needs breadth at least 60%.</p>
@@ -118,7 +136,7 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
 <details class="drawer"><summary>Drill-down receipts · every cohort token</summary><div id="receipts"></div></details>
 <p class="meta"></p></section>
 
-<section class="panel share reveal"><div class="share-head"><div><p class="eyebrow-sm">Shareable artifact</p><h2>Share card · snapshot</h2></div>
+<section class="panel share reveal" data-view="findings"><div class="share-head"><div><p class="eyebrow-sm">Shareable artifact</p><h2>Share card · snapshot</h2></div>
 <div class="btns"><button id="shareBtn">Download share card PNG</button>
 <button id="snapBtn" class="ghost">Download snapshot JSON</button></div></div>
 <p id="lastVisit" class="note"></p><canvas id="share" width="1200" height="630"></canvas>
@@ -131,7 +149,7 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
 <textarea id="embedCode" class="embed-code" readonly rows="4" aria-label="Embed snippet"></textarea>
 <div class="btns"><button id="copyEmbed" type="button">Copy embed snippet</button><span id="copyEmbedMsg" class="note" role="status"></span></div></div></section>
 
-<section id="findings" class="grid two">
+<section id="findings" class="grid two" data-view="findings">
  <article class="panel finding reveal"><label>Second finding · Most counted money is digital dollars</label><p class="plain-sub">Most of the money counted here is digital dollars that stay at $1. That is parked money, not growth.</p>
   <figure class="section-figure crop-dollars">
   <img src="assets/digital-dollars.webp" width="1920" height="1280" loading="lazy" alt="Digital dollars overview: 346 billion dollars counted, 78 billion after removing parked digital dollars.">
@@ -145,26 +163,26 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
   <div class="scroll-x"><table id="attTable"></table></div><p class="endpoint"><span>Data source</span> CoinGecko <code>GET /search/trending</code> joined to <code>/coins/markets</code> volume rank</p><p class="meta"></p></article>
 </section>
 
-<section class="grid cards reveal swipe-row">
+<section class="grid cards reveal swipe-row" data-view="findings">
  <div class="card"><label>SOL price</label><div id="solPrice" class="big">—</div><div id="solChange" class="sub"></div></div>
  <div class="card"><label>Ecosystem cap (toggle)</label><div id="ecoCap" class="big">—</div><div id="ecoCapSub" class="sub"></div></div>
  <div class="card"><label>Epoch · progress</label><div id="epoch" class="big">—</div><div id="epochSub" class="sub"></div><div class="bar thin"><i id="epochBar"></i></div></div>
  <div class="card"><label>Global market cap</label><div id="globalMcap" class="big">—</div><div id="globalSub" class="sub"></div></div>
 </section>
 
-<p class="endpoint"><span>Data source</span> Cards above: CoinGecko <code>/coins/markets</code> (SOL) · <code>/coins/solana/market_chart?days=30</code> · <code>/global</code> · Solana RPC <code>getEpochInfo</code></p>
-<section class="grid two">
+<p class="endpoint" data-view="findings"><span>Data source</span> Cards above: CoinGecko <code>/coins/markets</code> (SOL) · <code>/coins/solana/market_chart?days=30</code> · <code>/global</code> · Solana RPC <code>getEpochInfo</code></p>
+<section class="grid two" data-view="findings">
  <article class="panel reveal"><p class="eyebrow-sm">Churn</p><h2>Volume / market cap leaderboard</h2><div class="scroll-x"><table id="churnTable"></table></div>
  <p class="endpoint"><span>Data source</span> CoinGecko <code>GET /coins/markets?category=solana-ecosystem</code> · volume ÷ market cap computed here</p><p class="note">Flag over 0.25. Churn plus up is momentum, churn plus down is distribution. Volume is not conviction.</p></article>
  <article class="panel reveal"><p class="eyebrow-sm">Attention</p><h2>Trending on CoinGecko</h2><div id="trending" class="chips"></div>
  <p class="endpoint"><span>Data source</span> CoinGecko <code>GET /search/trending</code></p><p class="note">Search attention, not trading momentum. Cross-checked against tradability above.</p></article>
 </section>
 
-<section class="panel reveal"><div class="share-head"><div><p class="eyebrow-sm">Universe</p><h2 id="moversTitle">Filtered alts</h2></div>
+<section class="panel reveal" data-view="findings"><div class="share-head"><div><p class="eyebrow-sm">Universe</p><h2 id="moversTitle">Filtered alts</h2></div>
 <div class="btns"><button id="csvBtn" class="ghost">Download CSV</button><button id="refreshBtn">Refresh live data</button></div></div>
 <div class="scroll"><table id="movers"></table></div><p class="endpoint"><span>Data source</span> CoinGecko <code>GET /coins/markets?vs_currency=usd&amp;category=solana-ecosystem&amp;order=market_cap_desc&amp;per_page=100</code></p></section>
 
-<section id="archive" class="panel reveal"><p class="eyebrow-sm">Archive</p><h2>Past snapshots, by date</h2>
+<section id="archive" class="panel reveal" data-view="archive"><p class="eyebrow-sm">Archive</p><h2>Past snapshots, by date</h2>
 <p class="plain-sub">Pick a date to see that day's verdict and proof numbers. The labelled sample is built in. Your own daily snapshots are saved in this browser only.</p>
 <p class="endpoint"><span>Data source</span> Built-in <code>sample/sample-output.json</code> + your <code>localStorage</code> history · no server, nothing uploaded</p>
 <div class="archive-controls"><label for="archiveSelect">Snapshot date</label>
@@ -172,11 +190,11 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
 <button id="archiveClear" class="ghost" type="button">Clear my saved history</button></div>
 <div id="archiveView" class="archive-view"></div></section>
 
-<section id="brief" class="panel recap reveal"><p class="eyebrow-sm">Post it in 10 seconds</p><h2>Copy brief</h2>
+<section id="brief" class="panel recap reveal" data-view="brief"><p class="eyebrow-sm">Post it in 10 seconds</p><h2>Copy brief</h2>
 <div class="btns"><button id="copyScript">Copy 60s script</button><button id="copyThread" class="ghost">Copy X thread</button></div>
 <p class="endpoint"><span>Data source</span> Computed in your browser from the verdict snapshot · no extra API call</p><h3>60-second script</h3><pre id="script"></pre><h3>X thread</h3><pre id="thread"></pre></section>
 
-<details id="method" class="panel drawer method reveal"><summary><b>Methodology, endpoints, limits</b><span>How every number is made</span></summary>
+<details id="method" class="panel drawer method reveal" data-view="method"><summary><b>Methodology, endpoints, limits</b><span>How every number is made</span></summary>
 <div class="method-body">
 <p><b>CoinGecko (core):</b> coins/markets category=solana-ecosystem top 100 with 24h/7d/30d change,
 search/trending, global, coins/solana/market_chart 30d, plus Analyst onchain
