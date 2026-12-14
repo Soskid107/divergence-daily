@@ -24,6 +24,8 @@
 <a href="#brief">Brief · copy script and thread</a>
 <a href="#method">Method · endpoints and limits</a>
 </div></nav>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<nav class="rail" aria-label="Sections"><a href="#top">Verdict</a><a href="#trust">Trust</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Groups</a><a href="#findings">Findings</a><a href="#archive">Archive</a><a href="#brief">Brief</a><a href="#method">Method</a></nav>
 
 <main id="top" class="wrap">
 <header class="hero-head reveal">
@@ -54,7 +56,7 @@
  <p class="meta"></p>
 </section>
 
-<section id="trust" class="panel reveal"><p class="eyebrow-sm">Trust check · by AmagasakiLA</p><h2>Since yesterday, freshness, and the evidence checklist</h2>
+<section id="trust" class="panel reveal"><p class="eyebrow-sm">Trust check</p><h2>Since yesterday, freshness, and the evidence checklist</h2>
 <p class="plain-sub">Before you share or act, check three things: what changed, how fresh and complete the data is, and whether every claim shows its denominator.</p>
 <h3>Since yesterday</h3><div id="sinceYesterday" class="diff-grid"><p class="note">Loading the day-to-day diff…</p></div>
 <div class="grid two trust-grid">
@@ -63,7 +65,7 @@
 </div>
 <p class="endpoint"><span>Data source</span> CoinGecko <code>last_updated</code> per coin + Solana RPC slot/TPS + onchain pool capture time · denominators computed here</p></section>
 
-<section id="act" class="panel reveal"><p class="eyebrow-sm">Use it today · by AmagasakiLA</p><h2>What can I do with this?</h2>
+<section id="act" class="panel reveal"><p class="eyebrow-sm">Use it today</p><h2>What can I do with this?</h2>
 <p class="plain-sub">Made for young creators, traders, and writers everywhere. Pick your lane. Get a short action list from today's numbers, watch your own coins, and check if a pool is too small for your trade before you enter.</p>
 <div class="seg" role="group" aria-label="Your lane"><button data-role="creator" class="role-btn">Creator</button><button data-role="trader" class="role-btn">Trader</button><button data-role="writer" class="role-btn">Writer</button></div>
 <ul id="actionList" class="action-list"><li>Loading today's actions…</li></ul>
@@ -77,7 +79,8 @@
 <div class="act-row"><label>Your trade $<input id="exitTrade" type="number" min="1" value="1000"></label><button id="exitBtn" type="button">Check</button></div>
 <p id="exitResult" class="exit-result" role="status">Pick a pool and trade size.</p></article></div>
 <p class="endpoint"><span>Data source</span> CoinGecko markets + onchain trending pools above · watchlist and alerts stored locally · computed by Divergence Daily, not financial advice</p></section>
-<section id="evidence" class="grid heroes">
+<p class="swipe-hint" aria-hidden="true">Swipe the proof cards →</p>
+<section id="evidence" class="grid heroes swipe-row">
  <article class="panel hero reveal"><label><span class="num">01</span> Breadth · CoinGecko</label>
   <div class="plain-rows"><span><b>What happened:</b> <span id="breadthPlain">Most coins fell over the last month.</span></span><span><b>What it means:</b> This is not a broad rally.</span><span><b>Why care:</b> Picking a random coin was likely a loss.</span></div><div id="breadthBig" class="big">—</div><div class="bar"><i id="breadthBar"></i></div><div id="coinDots" class="coin-dots" role="img" aria-label="100 coin dots showing share up over 30 days"></div><p class="note dot-legend"><span class="pos">● up in 30 days</span> · <span class="neg">● down</span> · each dot is 1 of 100 coins, scaled from the filtered sample</p><p id="breadthInsight"></p><p class="endpoint"><span>Data source</span> CoinGecko <code>GET /coins/markets?category=solana-ecosystem&amp;price_change_percentage=24h,7d,30d</code></p><p class="meta"></p></article>
  <article class="panel hero reveal"><label><span class="num">02</span> Concentration · CoinGecko</label>
@@ -142,7 +145,7 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
   <div class="scroll-x"><table id="attTable"></table></div><p class="endpoint"><span>Data source</span> CoinGecko <code>GET /search/trending</code> joined to <code>/coins/markets</code> volume rank</p><p class="meta"></p></article>
 </section>
 
-<section class="grid cards reveal">
+<section class="grid cards reveal swipe-row">
  <div class="card"><label>SOL price</label><div id="solPrice" class="big">—</div><div id="solChange" class="sub"></div></div>
  <div class="card"><label>Ecosystem cap (toggle)</label><div id="ecoCap" class="big">—</div><div id="ecoCapSub" class="sub"></div></div>
  <div class="card"><label>Epoch · progress</label><div id="epoch" class="big">—</div><div id="epochSub" class="sub"></div><div class="bar thin"><i id="epochBar"></i></div></div>

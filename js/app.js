@@ -541,3 +541,26 @@ function checkExit(){
  const read=share<1?"Small against this pool. Still check the live quote and fees.":share<2?"Noticeable. Expect some price movement and compare quotes.":share<5?"Large for this pool. Split the trade or find a deeper pool.":"Too large for comfort here. The exit door is narrow; use a deeper pool or much smaller size.";
  $("exitResult").innerHTML=`<b>${fmtMoney(trade)} is ${share.toFixed(2)}% of the ${fmtMoney(pool.reserve_usd)} pool.</b> ${read}<br><span class="note">Size guide: 1% of pool = ${fmtMoney(one)} · 2% = ${fmtMoney(two)}. Rough check against this one pool's reserve denominator only, not a swap quote and not a SOL liquidity claim.</span>`;
 }
+
+
+// Active section + progress + rail sync
+(function(){
+ const links=[...document.querySelectorAll('.navlinks a,.rail a,.menu-panel a')];
+ const byId={}; links.forEach(a=>{const id=a.getAttribute('href'); if(id&&id.startsWith('#')){(byId[id.slice(1)]=byId[id.slice(1)]||[]).push(a);}});
+ const ids=Object.keys(byId);
+ function setActive(id){
+   links.forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+   document.querySelectorAll('.rail a.active').forEach(a=>a.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}));
+ }
+ const obs=new IntersectionObserver(es=>{
+   const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(vis) setActive(vis.target.id);
+ },{rootMargin:'-30% 0px -55% 0px',threshold:[0,.1,.25,.5]});
+ ids.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+ const bar=document.getElementById('progressBar');
+ function prog(){const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;if(bar)bar.style.width=(max>0?(h.scrollTop/max*100):0)+'%';}
+ addEventListener('scroll',prog,{passive:true}); prog();
+ // Drag-to-scroll rail on desktop
+ const rail=document.querySelector('.rail');
+ if(rail){let down=false,sx=0,sl=0;rail.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sl=rail.scrollLeft;});addEventListener('pointermove',e=>{if(down)rail.scrollLeft=sl-(e.clientX-sx);});addEventListener('pointerup',()=>down=false);}
+})();

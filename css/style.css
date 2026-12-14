@@ -233,3 +233,45 @@ body.calm .reveal{opacity:1;transform:none}
 body.calm .panel:hover,body.calm .card:hover{transform:none;box-shadow:none}
 body.calm .hero-figure img,body.calm .section-figure img{filter:saturate(.72)}
 body.embed #trust{display:none!important}
+
+
+/* Professional swipe redesign 14 Dec: navy violet teal lime coral */
+:root{--bg:#0A1030;--panel:#0e1436;--panel2:#121a42;--line:#232c5c;--line2:#33407c;--text:#f4f6ff;--muted:#a7b0d4;--faint:#7c87b3;--accent:#B8F23A;--violet:#7B4DFF;--teal:#14D6C4;--coral:#FF6B5A;--neg:#FF6B5A;--warn:#ffd166}
+body{background:radial-gradient(1000px 520px at 85% -10%,rgba(123,77,255,.22),transparent 60%),radial-gradient(800px 460px at -10% 22%,rgba(20,214,196,.12),transparent 55%),var(--bg)}
+a{color:var(--teal)} .pos{color:var(--accent)} .neg{color:var(--coral)}
+.eyebrow,.eyebrow-sm{color:var(--teal)} h1 em{color:var(--accent)} h3{color:var(--teal)}
+.nav{background:rgba(10,16,48,.88);border-bottom:1px solid rgba(51,64,124,.7);min-height:64px}
+.navlinks{gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.navlinks::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.navlinks a,.rail a{padding:9px 14px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:all .2s}
+.navlinks a:hover,.rail a:hover{color:var(--text);border-color:var(--line2);background:rgba(123,77,255,.14)}
+.navlinks a.active,.rail a.active,.menu-panel a.active{background:linear-gradient(120deg,var(--violet),#5b8cff);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(123,77,255,.35)}
+.menu-panel a.active{border-radius:10px}
+.progress{position:sticky;top:64px;z-index:49;height:3px;background:transparent}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--teal),var(--accent))}
+.rail{position:sticky;top:67px;z-index:48;display:flex;gap:8px;overflow-x:auto;padding:10px clamp(16px,4vw,44px);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;background:rgba(10,16,48,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(35,44,92,.65);scrollbar-width:none}
+.rail a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:700;scroll-snap-align:start;background:rgba(18,26,66,.72);border-color:var(--line)}
+section[id],details[id],main[id]{scroll-margin-top:132px}
+button{background:linear-gradient(120deg,var(--accent),#8fe388);color:#16240a;box-shadow:0 8px 22px rgba(184,242,58,.18)}
+button:hover{box-shadow:0 12px 28px rgba(184,242,58,.28)}
+.seg button.active,.mode-row .seg button[aria-pressed="true"]{background:linear-gradient(120deg,var(--violet),#5b8cff);color:#fff}
+.verdict{border-color:rgba(184,242,58,.45);background:linear-gradient(155deg,rgba(123,77,255,.20),rgba(20,214,196,.08) 55%,var(--panel))}
+.verdict-big{color:var(--accent)} .livebadge{color:var(--teal);border-color:rgba(20,214,196,.45)}
+.bar i{background:linear-gradient(90deg,var(--violet),var(--teal),var(--accent))}
+.coin-dots i.up{background:var(--accent)} .coin-dots i.down{background:var(--coral)}
+.panel,.card{border-radius:22px}
+.swipe-hint{display:none;color:var(--faint);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:22px 0 -6px}
+.scroll-x{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+body.embed .rail,body.embed .progress{display:none!important}
+body.calm .rail a.active,body.calm .navlinks a.active{box-shadow:none}
+@media(max-width:760px){
+ .rail{top:60px;padding:9px 12px} .progress{top:57px} section[id],details[id]{scroll-margin-top:122px}
+ .swipe-hint{display:block}
+ .swipe-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:14px;padding:6px 2px 16px;margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+ .swipe-row::-webkit-scrollbar{display:none}
+ .swipe-row>*{flex:0 0 86%;scroll-snap-align:center}
+ .grid.two{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:14px;padding-bottom:14px;scrollbar-width:none}
+ .grid.two::-webkit-scrollbar{display:none}
+ .grid.two>*{flex:0 0 92%;scroll-snap-align:center}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
