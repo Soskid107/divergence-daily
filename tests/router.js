@@ -13,3 +13,13 @@ for(const needle of ['id="overview"','Detailed overview','data-mirror="breadthBi
   if(!html.includes(needle)&&!js.includes(needle)) throw new Error('missing '+needle);
 }
 console.log('router PASS views='+views.length);
+// Refinement: separate Act tools, clean attribution, live badge, counter/flip visual
+for(const needle of ['Separate tools','Tool 1 · Watchlist','Tool 2 · Pool size check','id="liveBadge"','assets/counter-flip.webp','id="counterDots"','id="flipFill"','Powered by CoinGecko data · Solana network']) {
+  if(!html.includes(needle)) throw new Error('missing refinement '+needle);
+}
+const beforeMethod=html.split('<details id="method"')[0];
+for(const banned of ['class="endpoint"','GET /coins','GET /search','GET /api/v3','Solana RPC']) {
+  if(beforeMethod.includes(banned)) throw new Error('endpoint leaked on user page: '+banned);
+}
+if(!html.split('<details id="method"')[1].includes('GET /api/v3/onchain')) throw new Error('method endpoints missing');
+console.log('refinement PASS');

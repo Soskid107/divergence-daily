@@ -93,9 +93,10 @@ async function rpc(m,params=[]){
  }
  throw lastErr||new Error("All Solana RPC endpoints failed");
 }
+function setLiveState(kind,label){const b=$("liveBadge"),t=$("statusText");if(b){b.className="live-pill is-"+kind;b.innerHTML="<i aria-hidden=\"true\"></i>"+label;}if(t)t.textContent=label;}
 async function load(){
  if(LOADING)return; LOADING=true; setRefreshUI(true);
- $("status").textContent="Loading live CoinGecko + Solana RPC…";
+ setLiveState("loading","LIVE · loading");
  const rpcP=Promise.allSettled([rpc("getHealth"),rpc("getSlot"),rpc("getRecentPerformanceSamples",[5]),rpc("getEpochInfo"),rpc("getVoteAccounts")]);
  try{
   const [markets,trending,global,chart,cohortCoins]=await Promise.all([
@@ -109,7 +110,7 @@ async function load(){
    const r=await rpcP,v=i=>r[i].status==="fulfilled"?r[i].value:null;
    const live=netFrom(v);
    render(m,t,g,c,live.tps?live:{...n,slot:n.absoluteSlot},true,m);
-  }catch(_){$("status").textContent="Live API rate-limited and cached sample unavailable. Retry in a minute.";}
+  }catch(_){setLiveState("cached","LIVE unavailable · retry soon");}
  } finally { LOADING=false; setRefreshUI(false); }
 }
 
@@ -124,8 +125,8 @@ function renderPools(pools,mode,ts){
   if($("poolCaveat"))$("poolCaveat").innerHTML=hasSol?`<b>One pool only:</b> ${esc(top.name)} contains SOL, but its reserve is still only that pool's denominator at capture time, not depth across Solana.`:`<b>Not a SOL pool claim:</b> the top trending pool, ${esc(top.name)}, does not contain SOL. It proves trading versus reserve in that one pool only, not SOL liquidity and not depth across Solana.`;
  }
  $("poolStatus").textContent=mode==="live"
-  ?`Live public read, no key sent · ${ts} · Data powered by CoinGecko onchain.`
-  :`Cached snapshot, labelled: verified with CoinGecko Analyst access server-side, seeded ${ts}. The public endpoint did not answer in this browser, and no key is shipped in the page. Real numbers, not live.`;
+  ?`Live pool read · ${ts} · Powered by CoinGecko data.`
+  :`Pool snapshot from ${ts}, labelled cached. Real numbers, not live. Market and network data above still refresh live.`;
  const ratioEl=$("poolRatio");
  if(ratioEl&&top&&top.reserve_usd&&top.volume_24h_usd){
   const x=top.volume_24h_usd/top.reserve_usd;
@@ -156,7 +157,7 @@ async function loadOnchain(){
 }
 function setRefreshUI(busy){
  ["refreshBtn","refreshBtnTop"].forEach(id=>{const b=$(id);if(b){b.disabled=busy;b.textContent=busy?"Refreshing…":"↻ Refresh live data";}});
- if(busy&&$("refreshedAt"))$("refreshedAt").textContent="Refreshing live CoinGecko + Solana RPC…";
+ if(busy){setLiveState("loading","LIVE · refreshing");if($("refreshedAt"))$("refreshedAt").textContent="Refreshing live data…";}
 }
 function netFrom(v){
  const samples=v(2),epoch=v(3),vote=v(4);
@@ -210,6 +211,7 @@ function verdictOf(a,net){
  if(g7<35)return["Capitulation","Breadth is washed out at every horizon."];
  return["Mixed divergence","Market and network signals disagree without a clean regime."];
 }
+function renderMiniDots(green){const el=$("counterDots");if(!el)return;const up=Math.round(clamp(green,0,100)/5);el.innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<up?"up":"down"}"></i>`).join("");el.setAttribute("aria-label",`${Math.round(green)} of 100 coins up this week, shown as 20 dots`);}
 function render(markets,trending,global,chart,net,cached,cohortCoins){
  const a=analyse(markets,chart),sol=markets.find(c=>c.symbol==="sol");
  const trend=(trending.coins||[]).slice(0,15).map(c=>c.item);
@@ -217,8 +219,11 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  const [verdict,why]=verdictOf(a,net);
  STATE={markets,a,sol,net,trend,cached,ts,verdict,onchain:ONCHAIN};
  $("verdict").textContent=verdict; $("verdictWhy").textContent=why;
- $("counter").textContent=`7d breadth is ${a.win["7d"].count} of ${a.win["7d"].n} green (${a.win["7d"].green.toFixed(0)}%) and ${a.beatCount} of ${a.beatN} beat SOL (${a.beat7.toFixed(1)}%, SOL ${pct(a.sol7,1)} 7d from the ${a.solSource}), so short-term rotation is genuinely improving.`;
- $("flip").textContent=`30d green rising from ${a.win["30d"].green.toFixed(0)}% to at least 50% with beat-SOL 7d holding at least 55% flips to Broad risk-on. TPS falling under 800 with 7d green at least 55% flips to Quiet chain, hot tape.`;
+ $("counter").textContent=`This week, ${a.win["7d"].count} of ${a.win["7d"].n} counted coins went up (${a.win["7d"].green.toFixed(0)}%), and ${a.beatCount} of ${a.beatN} did better than SOL. That is real improvement, just not enough yet to call the whole month healthy.`;
+ renderMiniDots(a.win["7d"].green);
+ $("flip").textContent=`The flip line is simple: at least 50 of every 100 counted coins up over 30 days, while at least 55% keep doing better than SOL this week. Full rules are in Method.`;
+ if($("flipNow"))$("flipNow").textContent=`Right now: ${a.win["30d"].count} of ${a.win["30d"].n} up over 30 days (${a.win["30d"].green.toFixed(0)} of 100). The healthy line is 50 of 100.`;
+ if($("flipFill"))requestAnimationFrame(()=>$("flipFill").style.width=clamp(a.win["30d"].green,0,100)+"%");
  countUp($("breadthBig"),a.win["30d"].green,v=>v.toFixed(0)+"% green · 30d"); renderCoinDots(a.win["30d"].green);
  $("breadthPlain").textContent=`Only ${a.win["30d"].count} of ${a.win["30d"].n} counted coins went up in 30 days (${a.win["30d"].green.toFixed(0)}%, scaled to the 100 dots). The typical coin moved ${pct(a.win["30d"].median,1)}.`; $("breadthInsight").innerHTML=`Median alt ${pct(a.win["30d"].median,1)} over 30d (n=${a.win["30d"].n}). Breadth 24h ${a.win["24h"].count}/${a.win["24h"].n} · 7d ${a.win["7d"].count}/${a.win["7d"].n} · 30d ${a.win["30d"].count}/${a.win["30d"].n}. Beat SOL 7d: ${a.beatCount}/${a.beatN} (${a.beat7.toFixed(1)}%), SOL from the ${a.solSource}.`;
  countUp($("concBig"),a.conc,v=>"Top 5 = "+v.toFixed(0)+"% of filtered alt cap");
@@ -255,11 +260,11 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  $("movers").innerHTML="<tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>30d</th><th>Volume</th><th>Turnover</th></tr>"+
   coins.map((c,i)=>`<tr><td>${i+1}</td><td><b>${c.symbol.toUpperCase()}</b> ${c.name}</td><td>${fmt$(c.current_price)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td class="${cls(ch(c,"7d")||0)}">${pct(ch(c,"7d"))}</td><td class="${cls(ch(c,"30d")||0)}">${pct(ch(c,"30d"))}</td><td>${fmtBig(c.total_volume)}</td><td>${c.market_cap?(c.total_volume/c.market_cap).toFixed(3):"—"}</td></tr>`).join("");
  document.querySelectorAll(".meta").forEach(el=>el.textContent=
-  `Denominators: ${a.alts.length} filtered alts of top ${markets.length}; breadth n 24h=${a.win["24h"].n}, 7d=${a.win["7d"].n}, 30d=${a.win["30d"].n} · filter: stable-like $0.90–$1.10 and |30d| < 3%, wrapped/LST excluded, SOL excluded for breadth · market as-of ${a.coverage.asOf||ts} · ${cached?"cached sample, fetched":"live, fetched"} ${ts} · Data powered by CoinGecko + Solana RPC`);
+  `Denominators: ${a.alts.length} filtered alts of top ${markets.length}; breadth n 24h=${a.win["24h"].n}, 7d=${a.win["7d"].n}, 30d=${a.win["30d"].n} · filter: stable-like $0.90–$1.10 and |30d| < 3%, wrapped/LST excluded, SOL excluded for breadth · market as-of ${a.coverage.asOf||ts} · ${cached?"cached sample, fetched":"live, fetched"} ${ts} · Powered by CoinGecko data · Solana network`);
  document.querySelectorAll(".skeleton-text,.big.skeleton").forEach(e=>e.classList.remove("skeleton-text","skeleton")); const setBar=(id,v)=>{const el=$(id);if(el)requestAnimationFrame(()=>el.style.width=clamp(v,0,100)+"%");}; setBar("breadthBar",a.win["30d"].green); setBar("concBar",a.conc); setBar("netBar",net.tps?net.tps/30:0); setBar("epochBar",net.epochPct||0);
- $("status").textContent=cached?"⚠ Live API unavailable — labelled cached sample. Real numbers, not live.":"● Live data loaded";
+ setLiveState(cached?"cached":"live",cached?"CACHED · labelled sample":"LIVE · updated just now");
  $("updated").textContent="Updated "+ts+".";
- if($("refreshedAt"))$("refreshedAt").textContent=(cached?"Cached sample shown":"Live data refreshed")+" · fetched "+ts+" · market as-of "+(a.coverage.asOf||ts);
+ if($("refreshedAt"))$("refreshedAt").textContent=(cached?"Cached sample shown":"Live data refreshed")+" · "+ts+" · next refresh in 3 minutes";
 
 
  // Cohorts, flags, receipts (Luna score + Claude flags)
@@ -333,8 +338,8 @@ function renderTrust(){
   `<b>Coverage:</b> top ${a.coverage.top} category coins → ${a.coverage.alts} filtered alts. Change denominators: 24h n=${a.coverage.win24}, 7d n=${a.coverage.win7}, 30d n=${a.coverage.win30}; beat-SOL n=${a.coverage.beatN}.`,
   `<b>Stale rows:</b> ${a.coverage.stale7d} of ${a.coverage.stamped} stamped coins were over 7 days behind the newest coin update. They stay in the denominator and are flagged here, not silently dropped.`,
   `<b>Coin groups:</b> ${cohortPresent} of ${cohortPinned} pinned cohort tokens returned. Trending overlap uses ${STATE.trend.length} trending coins.`,
-  `<b>Network:</b> Solana RPC health ${esc(net.health)}, slot ${net.slot?Number(net.slot).toLocaleString():"—"}, ${net.tps?Math.round(net.tps).toLocaleString()+" non-vote TPS":"TPS unavailable"} (includes failed transactions).`,
-  `<b>Pools:</b> ${ONCHAIN?`${ONCHAIN.mode} onchain read, ${ONCHAIN.pools.length} pools, ${esc(ONCHAIN.ts)}`:"onchain pools still loading"}.`
+  `<b>Network:</b> Solana health ${esc(net.health)}, slot ${net.slot?Number(net.slot).toLocaleString():"—"}, ${net.tps?Math.round(net.tps).toLocaleString()+" non-vote TPS":"TPS unavailable"} (includes failed transactions).`,
+  `<b>Pools:</b> ${ONCHAIN?`${ONCHAIN.mode} pool read, ${ONCHAIN.pools.length} pools, ${esc(ONCHAIN.ts)}`:"pools still loading"}.`
  ].map(x=>`<li>${x}</li>`).join("");
  $("evidenceChecklist").innerHTML=[
   `✓ <b>Verdict dated:</b> ${esc(STATE.verdict)}, market as-of ${a.coverage.asOf||STATE.ts}, source ${STATE.cached?"cached sample, labelled":"live"}.`,
@@ -361,7 +366,7 @@ function showSharedEvidence(){
   `beat SOL ${esc(q.get("beat7")||"—")} of ${esc(q.get("beat7n")||"—")} (SOL 7d ${esc(q.get("sol7")||"—")}%), `+
   `digital-dollar share ${esc(q.get("stable")||"—")}%, network ${esc(q.get("tps")||"—")} TPS, n=${esc(q.get("n")||"—")} filtered alts. `+
   `Market as-of ${esc(q.get("asof")||"unknown")}, source ${esc(q.get("source")||"unknown")}. `+
-  `That is the snapshot behind the shared claim. The current read loads below it, so you can see what changed. Data by CoinGecko + Solana RPC. Not financial advice.`;
+  `That is the snapshot behind the shared claim. The current read loads below it, so you can see what changed. Powered by CoinGecko data · Solana network. Not financial advice.`;
 }
 function applyMode(){
  document.body.classList.toggle("calm",CALM);
@@ -407,7 +412,7 @@ function updateEmbed(){
  const el=$("embedCode");if(!el)return;
  const base=location.protocol.startsWith("http")?location.origin+location.pathname:"index.html";
  const title=STATE?`Divergence Daily: ${STATE.verdict}`:"Divergence Daily share card";
- el.value=`<iframe src="${base}?embed=1" width="820" height="560" style="border:0;max-width:100%" loading="lazy" title="${title}"></iframe>\n<p>Data powered by <a href="https://www.coingecko.com">CoinGecko</a> + Solana RPC · Computed verdict, not financial advice.</p>`;
+ el.value=`<iframe src="${base}?embed=1" width="820" height="560" style="border:0;max-width:100%" loading="lazy" title="${title}"></iframe>\n<p>Data powered by <a href="https://www.coingecko.com">CoinGecko</a> · Solana network · Computed verdict, not financial advice.</p>`;
 }
 function drawHist(a){
  const cv=$("hist"),ctx=cv.getContext("2d"),vals=a.alts.map(c=>ch(c,"30d")).filter(v=>v!=null);
@@ -442,16 +447,16 @@ function drawShare(){
  x.fillText(`Stablecoin mirage ${a.stableShare.toFixed(0)}% of raw cap · top5 concentration ${a.conc.toFixed(0)}%`,60,350);
  let nl=`Network ${net.tps?net.tps.toFixed(0)+" TPS non-vote":"TPS n/a"} · epoch ${net.epoch??"—"} · leader ${STATE.leader||"—"}${STATE.confirmed?" confirmed":" unconfirmed"}`; let ns=34;x.font=ns+"px system-ui";while(x.measureText(nl).width>1080&&ns>20){ns-=2;x.font=ns+"px system-ui";} x.fillText(nl,60,410);
  x.font="26px system-ui";const flagLines=(STATE.flags&&STATE.flags.length?STATE.flags.slice(0,2):["No divergence flags"]);flagLines.forEach((f,i)=>{let size=26;x.font=size+"px system-ui";while(x.measureText(f).width>1080&&size>16){size-=2;x.font=size+"px system-ui";}x.fillText(f,60,462+i*36);});
- x.font="26px system-ui";x.fillText(`Data powered by CoinGecko + Solana RPC · ${STATE.ts} · Not financial advice`,60,560);
+ x.font="26px system-ui";x.fillText(`Powered by CoinGecko data · Solana network · ${STATE.ts} · Not financial advice`,60,560);
 }
 function generate(){
  if(!STATE)return;const s=STATE,a=s.a,net=s.net;
- const script=`Divergence brief. Verdict: ${s.verdict}. ${$("verdictWhy").textContent} Evidence: ${a.win["30d"].count} of ${a.win["30d"].n} filtered alts green over thirty days (${a.win["30d"].green.toFixed(0)} percent), median ${pct(a.win["30d"].median,1)}. ${a.beatCount} of ${a.beatN} beat SOL over seven days, with SOL taken from the ${a.solSource}. Concentration: top five filtered alts hold ${a.conc.toFixed(0)} percent of the ${fmtBig(a.filtCap)} filtered alt cap denominator. Network: ${net.tps?net.tps.toFixed(0)+" non-vote TPS":"TPS unavailable"}, epoch ${net.epoch??"unknown"}. Second finding, the stablecoin mirage: ${a.stableShare.toFixed(0)} percent of the ${fmtBig(a.rawCap)} raw top-${a.coverage.top} category cap denominator is stable-like, and the remainder still includes SOL and wrapped tokens. ${ONCHAIN&&ONCHAIN.pools&&ONCHAIN.pools[0]?`Onchain, ${ONCHAIN.pools[0].name} traded ${fmtMoney(ONCHAIN.pools[0].volume_24h_usd)} in 24h through a ${fmtMoney(ONCHAIN.pools[0].reserve_usd)} pool${isThinPool(ONCHAIN.pools[0])?', a thin pool under our 250k warning line':''}. That ratio uses that one pool's reserve denominator${/\bSOL\b/i.test(ONCHAIN.pools[0].name)?"":" and that pool does not contain SOL, so it is not a SOL liquidity claim"}. `:''}Counter-evidence and flip thresholds are on the page. Data powered by CoinGecko, network by Solana RPC. Not financial advice.`;
+ const script=`Divergence brief. Verdict: ${s.verdict}. ${$("verdictWhy").textContent} Evidence: ${a.win["30d"].count} of ${a.win["30d"].n} filtered alts green over thirty days (${a.win["30d"].green.toFixed(0)} percent), median ${pct(a.win["30d"].median,1)}. ${a.beatCount} of ${a.beatN} beat SOL over seven days, with SOL taken from the ${a.solSource}. Concentration: top five filtered alts hold ${a.conc.toFixed(0)} percent of the ${fmtBig(a.filtCap)} filtered alt cap denominator. Network: ${net.tps?net.tps.toFixed(0)+" non-vote TPS":"TPS unavailable"}, epoch ${net.epoch??"unknown"}. Second finding, the stablecoin mirage: ${a.stableShare.toFixed(0)} percent of the ${fmtBig(a.rawCap)} raw top-${a.coverage.top} category cap denominator is stable-like, and the remainder still includes SOL and wrapped tokens. ${ONCHAIN&&ONCHAIN.pools&&ONCHAIN.pools[0]?`Onchain, ${ONCHAIN.pools[0].name} traded ${fmtMoney(ONCHAIN.pools[0].volume_24h_usd)} in 24h through a ${fmtMoney(ONCHAIN.pools[0].reserve_usd)} pool${isThinPool(ONCHAIN.pools[0])?', a thin pool under our 250k warning line':''}. That ratio uses that one pool's reserve denominator${/\bSOL\b/i.test(ONCHAIN.pools[0].name)?"":" and that pool does not contain SOL, so it is not a SOL liquidity claim"}. `:''}Counter-evidence and flip thresholds are on the page. Powered by CoinGecko data · Solana network. Not financial advice.`;
  const thread=[`1/ Divergence: ${s.verdict}. Market vs network, joined. 🧵`,
  `2/ Breadth: ${a.win["30d"].count}/${a.win["30d"].n} filtered alts green 30d (${a.win["30d"].green.toFixed(0)}%), median ${pct(a.win["30d"].median,1)}. Beat SOL 7d: ${a.beatCount}/${a.beatN}, SOL from the same markets snapshot.`,
  `3/ Concentration: top 5 = ${a.conc.toFixed(0)}% of ${fmtBig(a.filtCap)} filtered alt cap. Mirage: ${a.stableShare.toFixed(0)}% of ${fmtBig(a.rawCap)} raw top-${a.coverage.top} cap is stable-like; remainder still includes SOL/wrapped.`,
  `4/ Network: ${net.tps?net.tps.toFixed(0)+" TPS non-vote":"TPS n/a"}, epoch ${net.epoch??"—"}${net.delinq?`, delinquent stake ${net.delinq.share.toFixed(2)}%`:""}.`,
- `5/ What flips it is published in the app, with counts, denominators, filter, and market as-of ${a.coverage.asOf||s.ts}. Dated evidence: ${$("evidenceLink")?$("evidenceLink").value:"in the app"}. Data: @coingecko + Solana RPC. NFA.`].join("\n\n");
+ `5/ What flips it is published in the app, with counts, denominators, filter, and market as-of ${a.coverage.asOf||s.ts}. Dated evidence: ${$("evidenceLink")?$("evidenceLink").value:"in the app"}. Data: @coingecko · Solana network. NFA.`].join("\n\n");
  $("script").textContent=script;$("thread").textContent=thread;
 }
 $("refreshBtn").onclick=()=>{load();loadOnchain();}; $("refreshBtnTop").onclick=()=>{load();loadOnchain();};
