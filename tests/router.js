@@ -6,7 +6,7 @@ const js=fs.readFileSync(path.join(root,'js/app.js'),'utf8');
 const views=['overview','trust','act','evidence','onchain','cohorts-sec','findings','archive','brief','method'];
 for(const v of views){
   if(!html.includes(`data-view="${v}"`)) throw new Error('missing view '+v);
-  if(!html.includes(`href="#${v}"`)) throw new Error('missing menu link '+v);
+  if(!html.includes(`href="#/${v}"`)) throw new Error('missing menu link '+v);
   if(!css.includes(`body[data-route="${v}"] [data-view="${v}"]`)) throw new Error('missing route css '+v);
 }
 for(const needle of ['id="overview"','Detailed overview','data-mirror="breadthBig"','id="viewBar"','← Overview','hashchange','routeFromHash']) {
@@ -67,3 +67,16 @@ for(const needle of ['market-strip reveal','id="stripSol"','id="coinSearch"','pr
 for(const needle of ['renderMovers','sparkSVG','sparkline=true','sort-btn','coinSearch']) if(!js.includes(needle)) throw new Error('missing table js '+needle);
 for(const needle of ['.market-strip','.coin-search','position:sticky']) if(!css.includes(needle)) throw new Error('missing table css '+needle);
 console.log('market strip + searchable sortable table PASS');
+
+// Full audit: formulas only in Method, receipts tables scroll, no page overflow
+const methodAt=html.indexOf('id="method"');
+if(html.indexOf('Score = 0.5')<methodAt) throw new Error('score formula outside Method');
+if(html.includes('class="note formula"')) throw new Error('formula paragraph on user page');
+if(js.includes('0.5(${c.M24')) throw new Error('receipt formula on user page');
+for(const needle of ['How to read the score','<div class="scroll-x"><table><tr><th>Token</th>','Trading vs size']) {
+  if(!(html+js).includes(needle)) throw new Error('missing audit fix '+needle);
+}
+for(const needle of ['overflow-x:clip','@media(max-width:1440px){.navlinks{display:none}}','max-height:calc(100dvh - 24px)','pre{overflow-wrap:anywhere}','.skip-link']) {
+  if(!css.includes(needle)) throw new Error('missing audit css '+needle);
+}
+console.log('full audit PASS');

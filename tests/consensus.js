@@ -14,7 +14,7 @@ const url=evidenceUrl('https://example.com/divergence/',{date:'2026-12-14',verdi
  g30:17,g30n:67,median30:-20.6,beat7:60,beat7n:67,sol7:-6.2,stable:77.6,tps:1502,n:67,
  asof:'2026-12-14 14:17 UTC',source:'cached sample'});
 console.assert(url.includes('date=2026-12-14')&&url.includes('g30=17')&&url.includes('g30n=67')&&
- url.includes('beat7n=67')&&url.endsWith('#trust'),'evidence url '+url);
+ url.includes('beat7n=67')&&url.endsWith('#/trust'),'evidence url '+url);
 console.assert(module.exports.isThinPool({reserve_usd:109716})&&!module.exports.isThinPool({reserve_usd:250000}),'thin pool denominator threshold');
 console.log('PASS consensus',d);
 console.log(url);

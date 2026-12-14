@@ -28,7 +28,7 @@ function evidenceUrl(base,snap){
  const q=new URLSearchParams({date:snap.date,verdict:snap.verdict,g30:snap.g30,g30n:snap.g30n,
   median30:snap.median30,beat7:snap.beat7,beat7n:snap.beat7n,sol7:snap.sol7,
   stable:snap.stable,tps:snap.tps??"",n:snap.n,asof:snap.asof,source:snap.source});
- return base+"?"+q.toString()+"#trust";
+ return base+"?"+q.toString()+"#/trust";
 }
 const THIN_POOL_USD=250000;
 const isThinPool=pool=>pool!=null&&pool.reserve_usd!=null&&Number(pool.reserve_usd)<THIN_POOL_USD;
@@ -284,7 +284,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
   const tokens=ids.map(id=>byId[id]).filter(Boolean);
   return {name,tokens,...cohortScore(tokens,sol,altTurn)};}).sort((x,y)=>y.score-x.score);
  const leader=cohortRows[0], confirmed=leader.breadth>=60;
- $("cohorts").innerHTML="<tr><th>Cohort</th><th>Tokens</th><th>n</th><th>r24 vs SOL</th><th>r7 vs SOL</th><th>Breadth24</th><th>Turnover q</th><th>Score</th><th>Status</th></tr>"+
+ $("cohorts").innerHTML="<tr><th>Group</th><th>Tokens</th><th>Counted</th><th>Today vs SOL</th><th>Week vs SOL</th><th>Coins up today</th><th>Trading activity</th><th>Score</th><th>Status</th></tr>"+
   cohortRows.map((c,i)=>`<tr><td><b>${c.name}</b></td><td><span class="token-stack">${c.tokens.map(t=>coinIcon(t,"stack-icon")).join("")}</span><small class="token-symbols">${c.tokens.map(t=>esc(t.symbol.toUpperCase())).join(" · ")}</small></td><td>${c.n}/${COHORTS[c.name].length}</td><td class="${cls(c.r24)}">${pct(c.r24,1)}</td><td class="${cls(c.r7)}">${pct(c.r7,1)}</td><td>${c.breadthCount}/${c.n} (${c.breadth.toFixed(0)}%)</td><td>${c.q.toFixed(2)}</td><td><b>${c.score.toFixed(3)}</b><span class="scorebar"><i data-w="${clamp((c.score+1)/2*100,2,100).toFixed(1)}"></i></span></td><td>${i===0?(confirmed?"confirmed leader":"leader, unconfirmed (breadth under 60%)"):""}</td></tr>`).join("");
  const flags=[];
  cohortRows.forEach(c=>{if(c.q>=0.8&&Math.abs(c.r24)<1)flags.push("VOLUME_LEADS_PRICE · "+c.name);
@@ -293,9 +293,9 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  if(a.win["30d"].green<30)flags.push("BREADTH_COLLAPSE · 30d green "+a.win["30d"].green.toFixed(0)+"%");
  if(a.beat7>=55&&a.win["7d"].green>=50)flags.push("BROAD_ROTATION_IN · beat SOL 7d "+a.beat7.toFixed(0)+"%");
  $("flags").innerHTML=flags.length?flags.map(f=>`<span class="chip">${f}</span>`).join(""):'<span class="chip">No divergence flags</span>';
- $("receipts").innerHTML=cohortRows.map(c=>`<h3>${c.name} · score ${c.score.toFixed(3)} = 0.5(${c.M24.toFixed(2)}) + 0.25(${c.M7.toFixed(2)}) + 0.15(${c.B.toFixed(2)}) + 0.10(${c.A.toFixed(2)})</h3>`+
-  "<table><tr><th>Token</th><th>CoinGecko ID</th><th>24h</th><th>7d</th><th>Turnover</th></tr>"+
-  c.tokens.map(t=>`<tr><td>${coinCell(t,t.name)}</td><td>${esc(t.id)}</td><td>${pct(ch(t,"24h"))}</td><td>${pct(ch(t,"7d"))}</td><td>${t.market_cap?(t.total_volume/t.market_cap).toFixed(3):"—"}</td></tr>`).join("")+"</table>").join("");
+ $("receipts").innerHTML=cohortRows.map(c=>`<h3>${c.name} · score ${c.score.toFixed(3)}</h3><p class="note">Every counted token behind this group score. Trading vs size compares daily trading with the coin total value; higher means busier trading.</p>`+
+  '<div class="scroll-x"><table><tr><th>Token</th><th>24h</th><th>7d</th><th>Trading vs size</th></tr>'+
+  c.tokens.map(t=>`<tr><td>${coinCell(t,t.name)}</td><td>${pct(ch(t,"24h"))}</td><td>${pct(ch(t,"7d"))}</td><td>${t.market_cap?(t.total_volume/t.market_cap).toFixed(3):"—"}</td></tr>`).join("")+"</table></div>").join("");
  growBars($("cohorts-sec")); STATE.cohorts=cohortRows;STATE.flags=flags;STATE.leader=leader.name;STATE.confirmed=confirmed;
  // Since last visit + stale state
  try{const prev=JSON.parse(localStorage.getItem("divergence-daily")||"null");
@@ -612,7 +612,12 @@ function checkExit(){
    if(scroll)window.scrollTo({top:0,behavior:"instant"});
  }
  addEventListener("hashchange",()=>applyRoute(true));
- applyRoute(true);requestAnimationFrame(()=>window.scrollTo(0,0));syncOverview();setInterval(syncOverview,1000);
+ if("scrollRestoration" in history)history.scrollRestoration="manual";
+ applyRoute(true);requestAnimationFrame(()=>window.scrollTo(0,0));
+ let userScrolled=false;addEventListener("wheel",()=>userScrolled=true,{passive:true});addEventListener("touchmove",()=>userScrolled=true,{passive:true});
+ const pinTop=()=>{if(!userScrolled)window.scrollTo(0,0);};
+ addEventListener("load",pinTop);[400,1500,3000].forEach(ms=>setTimeout(pinTop,ms));
+ syncOverview();setInterval(syncOverview,1000);
 })();
 
 // Market-terminal clear wins: searchable, sortable coin table with 7d sparklines
@@ -635,4 +640,4 @@ function renderMovers(){if(!STATE||!STATE.moverCoins||!$("movers"))return;
  document.querySelectorAll(".sort-btn").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.sort;if(MOVER_SORT.key===k)MOVER_SORT.dir*=-1;else MOVER_SORT={key:k,dir:k==="rank"?1:-1};renderMovers();}));}
 (function(){const s=$("coinSearch");if(s)s.addEventListener("input",renderMovers);
  addEventListener("keydown",e=>{const tag=(e.target&&e.target.tagName)||"";if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
-  if(e.key==="/"||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();location.hash="#findings";setTimeout(()=>{const el=$("coinSearch");if(el)el.focus();},60);}});})();
+  if(e.key==="/"||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();location.hash="#/findings";setTimeout(()=>{const el=$("coinSearch");if(el)el.focus();},60);}});})();

@@ -688,3 +688,27 @@ table th{position:sticky;top:0;background:#ffffff;z-index:1}
 #movers td:nth-child(n+3),#movers th:nth-child(n+3){text-align:right}
 .spark{vertical-align:middle}
 @media(max-width:900px){.market-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.market-strip>div{border-top:1px solid var(--line2)}.market-strip>div:nth-child(-n+2){border-top:0}.market-strip>div:nth-child(odd){border-left:0}.coin-search input{min-width:0;width:100%}.coin-search{flex:1}}
+
+/* Full audit 14 Dec: overflow, overlap, a11y hardening.
+   Receipts tables scroll inside their card, brief long lines wrap,
+   desktop nav yields before it can push Menu off-screen. */
+html,body{overflow-x:clip}
+html{overflow-anchor:none}
+img,canvas,pre,table,textarea,input,select{max-width:100%}
+pre{overflow-wrap:anywhere}
+.scroll,.scroll-x{max-width:100%;min-width:0}
+.panel,.card,.tool-card,.overview-card,.drawer,.grid>*,.act-grid>*,.counter-visual>*{min-width:0}
+h1,h2,h3,.big,.verdict-big{overflow-wrap:break-word}
+.big{overflow-wrap:anywhere}
+.evidence-link{flex:1 1 min(420px,100%)}
+.market-strip strong{overflow:hidden;text-overflow:ellipsis}
+:root{--faint:#5c6b61}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--accent);padding:10px 16px;border:1px solid var(--line2);border-radius:10px;font-weight:700;transition:top .15s}
+.skip-link:focus{top:12px}
+@media(max-width:1440px){.navlinks{display:none}}
+@media(max-width:900px){.menu-panel{max-height:calc(100dvh - 24px)}}
+@media(max-width:420px){th,td{padding:11px 7px}.market-strip strong{font-size:21px}}
+@media(max-width:900px){.menu-panel{top:12px;bottom:12px;max-height:none}}
+/* Content must never depend on a reveal observer firing */
+.reveal{opacity:1;transform:none}
