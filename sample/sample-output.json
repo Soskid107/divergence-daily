@@ -1,0 +1,63 @@
+{
+  "captured": "2026-12-14T14:18:28Z sample, recomputed live in app",
+  "source": "CoinGecko public API + Solana RPC",
+  "filter": "stable-like $0.90-1.10 and |30d|<3%; wrapped BTC/SOL+LST excluded; SOL excluded for alt breadth",
+  "n_alts": 67,
+  "n_top": 100,
+  "stablecoin_mirage": {
+    "raw_top100_cap_usd": 346404956804,
+    "stable_like_cap_usd": 268723618781,
+    "share_pct": 77.6,
+    "filtered_cap_usd": 77681338023
+  },
+  "breadth_vs_sol": {
+    "sol_7d_pct": -2.53,
+    "sol_30d_pct": -17.9,
+    "24h": {
+      "green_pct": 49.3,
+      "median_pct": 0
+    },
+    "7d": {
+      "green_pct": 53.7,
+      "median_pct": 0.07
+    },
+    "30d": {
+      "green_pct": 25.4,
+      "median_pct": -20.63
+    },
+    "beat_sol_7d_pct": 62.7,
+    "verdict": "Rotation, not recovery"
+  },
+  "churn_top": [
+    {
+      "symbol": "trump",
+      "vol_mcap": 0.597,
+      "24h_pct": 7.29
+    },
+    {
+      "symbol": "pengu",
+      "vol_mcap": 0.481,
+      "24h_pct": -0.5
+    },
+    {
+      "symbol": "strk",
+      "vol_mcap": 0.301,
+      "24h_pct": -1.07
+    },
+    {
+      "symbol": "wif",
+      "vol_mcap": 0.154,
+      "24h_pct": -0.12
+    },
+    {
+      "symbol": "wlfi",
+      "vol_mcap": 0.153,
+      "24h_pct": 3.39
+    },
+    {
+      "symbol": "ena",
+      "vol_mcap": 0.131,
+      "24h_pct": 2.27
+    }
+  ]
+}

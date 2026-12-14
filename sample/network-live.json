@@ -1,0 +1,18 @@
+{
+  "epoch": 1114,
+  "slotIndex": 193282,
+  "slotsInEpoch": 432000,
+  "absoluteSlot": 481441282,
+  "validators_current": 635,
+  "validators_delinquent": 47,
+  "delinquent_stake_share_pct": 0.246,
+  "captured": "2026-12-14",
+  "tps": 1502,
+  "health": "ok (cached)",
+  "epochPct": 44.7,
+  "delinq": {
+    "share": 0.246,
+    "current": 635,
+    "delinquent": 47
+  }
+}

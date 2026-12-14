@@ -1,0 +1,15 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Local build artefacts, never publish
+video/
+data/
+frames/
+__pycache__/
+*.mp4
+*.mov
+*.wav
+*.mp3
+.DS_Store
