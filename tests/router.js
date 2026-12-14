@@ -49,3 +49,15 @@ for(const needle of ['--bg:#f6f8f6','--panel:#ffffff','--accent:#2e8b00','--acce
 }
 if(light.includes('linear-gradient')||light.includes('radial-gradient')) throw new Error('gradient in light layer');
 console.log('light theme + menu formatting PASS');
+
+// Token pics + brand feel: CoinGecko images, initials fallback, Solana/brand lockup
+for(const needle of ['class="brand-mark"','class="sol-mark"','id="solIcon"','Coin images and market data powered by','Token images are shown from CoinGecko']) {
+  if(!html.includes(needle)) throw new Error('missing brand html '+needle);
+}
+for(const needle of ['safeCoinImage','coin-images.coingecko.com','coinIcon','coinCell','poolIcons','token_images','include=base_token,quote_token','onerror="this.remove()"','rememberCoins']) {
+  if(!js.includes(needle)) throw new Error('missing token pic js '+needle);
+}
+for(const needle of ['/* Token pics + brand feel */','.coin-icon','.coin-cell','.pool-icons','.token-stack','.brand-mark','.sol-mark']) {
+  if(!css.includes(needle)) throw new Error('missing token pic css '+needle);
+}
+console.log('token pics + brand feel PASS');

@@ -10,7 +10,7 @@
 <span class="st-mark" aria-hidden="true"><i></i><i></i></span><span class="lock-word">superteam</span>
 </a>
 <span class="nav-divider" aria-hidden="true"></span>
-<a class="brand" href="#overview">Divergence&nbsp;Daily</a>
+<a class="brand" href="#overview" aria-label="Divergence Daily home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>Divergence&nbsp;Daily</span><span class="sol-mark" aria-label="Solana"><i></i><i></i><i></i></span></a>
 <div class="navlinks"><a href="#overview">Overview</a><a href="#trust">Trust check</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Coin groups</a><a href="#findings">Findings</a><a href="#method">Method</a></div>
 <div id="status" class="status live-status" role="status"><span class="pulse" aria-hidden="true"></span><span id="statusText">LIVE · loading</span></div>
 <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menuPanel"><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span><span class="menu-chev" aria-hidden="true">▾</span></button>
@@ -45,7 +45,7 @@
 
 <header class="hero-head reveal" data-view="overview">
 <div class="hero-copy">
-<p class="eyebrow">Solana · Market vs Network · Daily</p>
+<p class="eyebrow"><span class="sol-mark sol-mark-lg" aria-hidden="true"><i></i><i></i><i></i></span> Solana · Market vs Network · Daily</p>
 <h1>Solana is busy,<br>but most coins are <em>losing.</em></h1>
 <p class="plain-sub">The network is fast and active. But most investors in Solana coins are not winning right now. Here is the proof, in plain words.</p>
 <div class="live-row"><span id="liveBadge" class="live-pill is-loading"><i aria-hidden="true"></i>LIVE</span><span class="live-copy">Live market and network data, refreshed every 3 minutes.</span></div><div class="refresh-row"><button id="refreshBtnTop" type="button">↻ Refresh now</button><span id="refreshedAt" class="note" role="status">Loading the latest read…</span></div>
@@ -179,7 +179,7 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
 </section>
 
 <section class="grid cards reveal swipe-row" data-view="findings">
- <div class="card"><label>SOL price</label><div id="solPrice" class="big">—</div><div id="solChange" class="sub"></div></div>
+ <div class="card"><label class="sol-label"><span id="solIcon" class="sol-icon-slot"><span class="coin-icon sol-icon"><i>SO</i></span></span>SOL price · Solana</label><div id="solPrice" class="big">—</div><div id="solChange" class="sub"></div></div>
  <div class="card"><label>Ecosystem cap (toggle)</label><div id="ecoCap" class="big">—</div><div id="ecoCapSub" class="sub"></div></div>
  <div class="card"><label>Epoch · progress</label><div id="epoch" class="big">—</div><div id="epochSub" class="sub"></div><div class="bar thin"><i id="epochBar"></i></div></div>
  <div class="card"><label>Global market cap</label><div id="globalMcap" class="big">—</div><div id="globalSub" class="sub"></div></div>
@@ -234,8 +234,8 @@ Concentration = top 5 filtered alts share of filtered cap. Attention gap = trend
 Trending proves search attention only. One snapshot cannot prove why anything moved. Not financial advice.</p>
 </div></details>
 
-<footer>Data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> ·
+<footer>Coin images and market data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> ·
 Solana network and trading pools. <span id="updated"></span></footer>
-<p class="disclaimer footer-disclaimer"><b>Disclaimer:</b> Divergence Daily scores, flags, and verdicts are computed editorial signals built from CoinGecko market data and Solana network readings. They are not CoinGecko fields, ratings, or endorsements, they do not predict prices, and they are not financial advice. Always check the timestamp, sample size, and filter shown with each number.</p>
+<p class="note brand-note">Token images are shown from CoinGecko where the data provides them, with initials as a fallback. Solana and coin names belong to their owners; showing them is identification, not endorsement.</p><p class="disclaimer footer-disclaimer"><b>Disclaimer:</b> Divergence Daily scores, flags, and verdicts are computed editorial signals built from CoinGecko market data and Solana network readings. They are not CoinGecko fields, ratings, or endorsements, they do not predict prices, and they are not financial advice. Always check the timestamp, sample size, and filter shown with each number.</p>
 </main>
 <script src="config.js"></script><script src="js/app.js"></script></body></html>

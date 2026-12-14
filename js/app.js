@@ -33,10 +33,11 @@ function evidenceUrl(base,snap){
 const THIN_POOL_USD=250000;
 const isThinPool=pool=>pool!=null&&pool.reserve_usd!=null&&Number(pool.reserve_usd)<THIN_POOL_USD;
 function parsePools(json){
- const rows=(json&&json.data)||[];
+ const rows=(json&&json.data)||[];const included={};(json&&json.included||[]).forEach(x=>included[x.id]=x.attributes||{});
  return rows.map(r=>{const a=r.attributes||{},tx=(a.transactions&&a.transactions.h24)||{};
   const traders=tx.buyers!=null||tx.sellers!=null?(Number(tx.buyers)||0)+(Number(tx.sellers)||0):null;
-  return {name:a.name||"Unknown pool",
+  const rel=r.relationships||{};const tokenImages=["base_token","quote_token"].map(k=>{const id=rel[k]&&rel[k].data&&rel[k].data.id;const at=included[id]||{};return at.image_url||at.image||null;});
+  return {name:a.name||"Unknown pool",token_images:tokenImages,
    reserve_usd:a.reserve_in_usd!=null?Number(a.reserve_in_usd):null,
    volume_24h_usd:a.volume_usd&&a.volume_usd.h24!=null?Number(a.volume_usd.h24):null,
    unique_traders_24h:traders,
@@ -70,6 +71,17 @@ const fmt$=n=>n==null?"—":"$"+Number(n).toLocaleString(undefined,{maximumFract
 const fmtBig=n=>n==null?"—":"$"+(n>=1e12?(n/1e12).toFixed(2)+"T":n>=1e9?(n/1e9).toFixed(2)+"B":(n/1e6).toFixed(1)+"M");
 const fmtMoney=n=>n==null?"—":n>=1e9?"$"+(n/1e9).toFixed(2)+"B":n>=1e6?"$"+(n/1e6).toFixed(2)+"M":n>=1e3?"$"+Math.round(n/1e3).toLocaleString()+"k":"$"+Number(n).toLocaleString();
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeCoinImage=u=>{try{const x=new URL(u);return x.protocol==="https:"&&x.hostname==="coin-images.coingecko.com"?x.href:null;}catch(e){return null;}};
+const coinInitials=c=>String((c&&(c.symbol||c.name))||"?").replace(/[^a-z0-9]/gi,"").slice(0,2).toUpperCase()||"?";
+function coinIcon(c,clsName=""){const img=safeCoinImage(c&&(c.image||c.thumb||c.small||c.large));const label=esc((c&&(c.name||c.symbol))||"Coin");
+ return `<span class="coin-icon ${clsName}" title="${label}"><i aria-hidden="true">${esc(coinInitials(c))}</i>${img?`<img src="${esc(img)}" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`;}
+const coinCell=(c,sub="")=>`<span class="coin-cell">${coinIcon(c)}<span class="coin-copy"><b>${esc(String(c.symbol||"").toUpperCase())}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></span>`;
+let COIN_BY_SYMBOL={};
+function rememberCoins(rows){(rows||[]).forEach(c=>{if(c&&c.symbol)COIN_BY_SYMBOL[String(c.symbol).toLowerCase()]=c;});}
+function poolIcons(pool){const parts=String(pool.name||"").split("/").map(x=>x.trim()).filter(Boolean).slice(0,2);
+ const icons=parts.map((sym,i)=>{const known=COIN_BY_SYMBOL[sym.toLowerCase()];const img=(pool.token_images||[])[i];
+  return coinIcon(known?{...known,image:known.image||img}:{symbol:sym,name:sym,image:img},"pool-icon");}).join("");
+ return `<span class="pool-icons" aria-hidden="true">${icons}</span>`;}
 const pct=(n,d=2)=>n==null?"—":(n>=0?"+":"")+n.toFixed(d)+"%";
 const cls=n=>n>=0?"pos":"neg";
 const median=a=>{const s=[...a].sort((x,y)=>x-y);if(!s.length)return null;const m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
@@ -130,7 +142,7 @@ function renderPools(pools,mode,ts){
  const ratioEl=$("poolRatio");
  if(ratioEl&&top&&top.reserve_usd&&top.volume_24h_usd){
   const x=top.volume_24h_usd/top.reserve_usd;
-  ratioEl.innerHTML=`<h3>${esc(top.name)}: traded vs money in the pool</h3>`+
+  ratioEl.innerHTML=`<h3 class="pool-title">${poolIcons(top)}<span>${esc(top.name)}: traded vs money in the pool</span></h3>`+
    `<div class="ratio-row"><span>Money in pool</span><div class="ratio-track"><div class="ratio-fill reserve" data-w="${Math.max(2,100/x).toFixed(1)}"></div></div><b>${fmtMoney(top.reserve_usd)}</b></div>`+
    `<div class="ratio-row"><span>Traded in 24h</span><div class="ratio-track"><div class="ratio-fill volume" data-w="100"></div></div><b>${fmtMoney(top.volume_24h_usd)}</b></div>`+
    `<div class="ratio-x" id="poolRatioX">0.0×</div><p class="note">Every $1 of reserve in this one pool at capture time sat under about $${x.toFixed(1)} of 24h trading. Reserve is the denominator and can move, so recheck before acting. That is the thin-pool story in one number.</p>`;
@@ -138,13 +150,13 @@ function renderPools(pools,mode,ts){
  }
  $("poolTable").innerHTML="<tr><th>Pool</th><th>Money in pool</th><th>Traded in 24h</th><th>Traded ÷ pool</th><th>People trading (24h)</th><th>Price move (24h)</th><th>Read</th></tr>"+
   pools.slice(0,8).map(pool=>{const x=pool.reserve_usd&&pool.volume_24h_usd?pool.volume_24h_usd/pool.reserve_usd:null;
-   return `<tr><td><b>${esc(pool.name)}</b></td><td>${fmtMoney(pool.reserve_usd)}</td><td>${fmtMoney(pool.volume_24h_usd)}</td><td>${x?x.toFixed(1)+"×":"—"}<span class="ratio-bar"><i data-w="${x?clamp(x/40*100,3,100).toFixed(1):0}"></i></span></td><td>${pool.unique_traders_24h!=null?Number(pool.unique_traders_24h).toLocaleString():"—"}</td><td class="${pool.price_change_24h_pct==null?"":cls(pool.price_change_24h_pct)}">${pool.price_change_24h_pct==null?"—":pct(pool.price_change_24h_pct,1)}</td><td>${isThinPool(pool)?'<span class="thin-warn">⚠ Thin pool, under $250k</span>':"Deeper pool"}</td></tr>`;}).join("");
+   return `<tr><td><span class="coin-cell">${poolIcons(pool)}<span class="coin-copy"><b>${esc(pool.name)}</b><small>Solana pool</small></span></span></td><td>${fmtMoney(pool.reserve_usd)}</td><td>${fmtMoney(pool.volume_24h_usd)}</td><td>${x?x.toFixed(1)+"×":"—"}<span class="ratio-bar"><i data-w="${x?clamp(x/40*100,3,100).toFixed(1):0}"></i></span></td><td>${pool.unique_traders_24h!=null?Number(pool.unique_traders_24h).toLocaleString():"—"}</td><td class="${pool.price_change_24h_pct==null?"":cls(pool.price_change_24h_pct)}">${pool.price_change_24h_pct==null?"—":pct(pool.price_change_24h_pct,1)}</td><td>${isThinPool(pool)?'<span class="thin-warn">⚠ Thin pool, under $250k</span>':"Deeper pool"}</td></tr>`;}).join("");
  growBars($("onchain")); renderExitPools(); if(STATE){renderTrust(); renderAct();} generate();
 }
 async function loadOnchain(){
  // Analyst key stays server-side. Browser attempt is public and keyless only.
  try{
-  const r=await fetch(CG+"/onchain/networks/solana/trending_pools");
+  const r=await fetch(CG+"/onchain/networks/solana/trending_pools?include=base_token,quote_token");
   if(!r.ok)throw new Error("onchain "+r.status);
   const pools=parsePools(await r.json());
   if(!pools.length)throw new Error("onchain empty");
@@ -217,7 +229,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  const trend=(trending.coins||[]).slice(0,15).map(c=>c.item);
  const ts=new Date().toISOString().replace("T"," ").slice(0,16)+" UTC";
  const [verdict,why]=verdictOf(a,net);
- STATE={markets,a,sol,net,trend,cached,ts,verdict,onchain:ONCHAIN};
+ STATE={markets,a,sol,net,trend,cached,ts,verdict,onchain:ONCHAIN};rememberCoins(markets);rememberCoins(cohortCoins);rememberCoins(trend);if(ONCHAIN&&ONCHAIN.pools)renderPools(ONCHAIN.pools,ONCHAIN.mode,ONCHAIN.ts);const solIconEl=$("solIcon");if(solIconEl&&sol)solIconEl.innerHTML=coinIcon(sol,"sol-icon");
  $("verdict").textContent=verdict; $("verdictWhy").textContent=why;
  $("counter").textContent=`This week, ${a.win["7d"].count} of ${a.win["7d"].n} counted coins went up (${a.win["7d"].green.toFixed(0)}%), and ${a.beatCount} of ${a.beatN} did better than SOL. That is real improvement, just not enough yet to call the whole month healthy.`;
  renderMiniDots(a.win["7d"].green);
@@ -227,7 +239,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  countUp($("breadthBig"),a.win["30d"].green,v=>v.toFixed(0)+"% green · 30d"); renderCoinDots(a.win["30d"].green);
  $("breadthPlain").textContent=`Only ${a.win["30d"].count} of ${a.win["30d"].n} counted coins went up in 30 days (${a.win["30d"].green.toFixed(0)}%, scaled to the 100 dots). The typical coin moved ${pct(a.win["30d"].median,1)}.`; $("breadthInsight").innerHTML=`Median alt ${pct(a.win["30d"].median,1)} over 30d (n=${a.win["30d"].n}). Breadth 24h ${a.win["24h"].count}/${a.win["24h"].n} · 7d ${a.win["7d"].count}/${a.win["7d"].n} · 30d ${a.win["30d"].count}/${a.win["30d"].n}. Beat SOL 7d: ${a.beatCount}/${a.beatN} (${a.beat7.toFixed(1)}%), SOL from the ${a.solSource}.`;
  countUp($("concBig"),a.conc,v=>"Top 5 = "+v.toFixed(0)+"% of filtered alt cap");
- $("concInsight").innerHTML=`${a.top5.map(c=>c.symbol.toUpperCase()).join(", ")} hold ${fmtBig(a.top5Cap)} of the ${fmtBig(a.filtCap)} filtered alt cap denominator (n=${a.alts.length}, SOL and stable-like excluded). Breadth without these five is the long tail story.`;
+ $("concInsight").innerHTML=`<span class="top5-icons">${a.top5.map(c=>coinIcon(c)).join("")}</span>${a.top5.map(c=>c.symbol.toUpperCase()).join(", ")} hold ${fmtBig(a.top5Cap)} of the ${fmtBig(a.filtCap)} filtered alt cap denominator (n=${a.alts.length}, SOL and stable-like excluded). Breadth without these five is the long tail story.`;
  if(net.tps)countUp($("netBig"),net.tps,v=>Math.round(v).toLocaleString()+" TPS non-vote");else $("netBig").textContent="TPS unavailable";
  $("netInsight").innerHTML=`Health ${net.health} · slot ${net.slot?Number(net.slot).toLocaleString():"—"} · epoch ${net.epoch??"—"} (${net.epochPct?net.epochPct.toFixed(1)+"% through":"—"})`+
   (net.delinq?` · delinquent stake ${net.delinq.share.toFixed(2)}% (${net.delinq.delinquent} of ${net.delinq.current+net.delinq.delinquent} validators)`:"")+
@@ -242,7 +254,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  $("attBig").textContent=att.length?`${att[0].sym} attention #${att[0].trendRank}, volume #${att[0].volRank} in universe`:"No overlap today";
  $("attInsight").textContent="Trending search rank against volume rank inside the filtered universe. High attention, weak tradability is a warning. High turnover, low attention is where rotation hides.";
  $("attTable").innerHTML="<tr><th>Coin</th><th>Trend rank</th><th>Volume rank</th><th>Turnover</th><th>Read</th></tr>"+
-  att.slice(0,6).map(x=>`<tr><td><b>${x.sym}</b></td><td>${x.trendRank}</td><td>${x.volRank}</td><td>${x.turn?x.turn.toFixed(3):"—"}</td><td>${x.volRank>x.trendRank+10?"attention ahead of tradability":x.turn>0.25?"tradable churn":"aligned"}</td></tr>`).join("");
+  att.slice(0,6).map(x=>`<tr><td>${coinCell(COIN_BY_SYMBOL[String(x.sym).toLowerCase()]||{symbol:x.sym,name:x.sym})}</td><td>${x.trendRank}</td><td>${x.volRank}</td><td>${x.turn?x.turn.toFixed(3):"—"}</td><td>${x.volRank>x.trendRank+10?"attention ahead of tradability":x.turn>0.25?"tradable churn":"aligned"}</td></tr>`).join("");
  countUp($("solPrice"),sol.current_price,v=>fmt$(v));
  $("solChange").innerHTML=`<span class="${cls(ch(sol,"24h")||0)}">${pct(ch(sol,"24h"))} 24h</span> · 7d ${pct(a.sol7,1)} · 30d ${pct(a.sol30,1)} · SOL change source: ${a.solSource}`;
  countUp($("ecoCap"),MODE==="filtered"?a.filtCap:a.rawCap,v=>fmtBig(v));
@@ -253,12 +265,12 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  countUp($("globalMcap"),gd.total_market_cap&&gd.total_market_cap.usd,v=>fmtBig(v));
  $("globalSub").innerHTML=`<span class="${cls(gd.market_cap_change_percentage_24h_usd||0)}">${pct(gd.market_cap_change_percentage_24h_usd)} 24h</span> · BTC dom ${gd.market_cap_percentage?gd.market_cap_percentage.btc.toFixed(1)+"%":"—"}`;
  $("churnTable").innerHTML="<tr><th>Coin</th><th>Vol/Mcap</th><th>24h</th><th>Read</th></tr>"+
-  a.churn.map(c=>`<tr><td><b>${c.symbol.toUpperCase()}</b></td><td>${c.ratio.toFixed(3)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td>${c.ratio>0.25?(ch(c,"24h")>1?"momentum":"distribution"):"normal"}</td></tr>`).join("");
- $("trending").innerHTML=trend.slice(0,10).map(c=>`<span class="chip">#${c.market_cap_rank||"—"} ${c.symbol}</span>`).join("");
+  a.churn.map(c=>`<tr><td>${coinCell(c,c.name)}</td><td>${c.ratio.toFixed(3)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td>${c.ratio>0.25?(ch(c,"24h")>1?"momentum":"distribution"):"normal"}</td></tr>`).join("");
+ $("trending").innerHTML=trend.slice(0,10).map(c=>`<span class="chip coin-chip">${coinIcon(c,"chip-icon")}<span>#${c.market_cap_rank||"—"} ${esc(c.symbol)}</span></span>`).join("");
  const coins=MODE==="filtered"?a.alts:markets;
  $("moversTitle").textContent=MODE==="filtered"?`Filtered alts (n=${a.alts.length})`:`RAW top ${markets.length} (stablecoins + wrapped included)`;
  $("movers").innerHTML="<tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>30d</th><th>Volume</th><th>Turnover</th></tr>"+
-  coins.map((c,i)=>`<tr><td>${i+1}</td><td><b>${c.symbol.toUpperCase()}</b> ${c.name}</td><td>${fmt$(c.current_price)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td class="${cls(ch(c,"7d")||0)}">${pct(ch(c,"7d"))}</td><td class="${cls(ch(c,"30d")||0)}">${pct(ch(c,"30d"))}</td><td>${fmtBig(c.total_volume)}</td><td>${c.market_cap?(c.total_volume/c.market_cap).toFixed(3):"—"}</td></tr>`).join("");
+  coins.map((c,i)=>`<tr><td>${i+1}</td><td>${coinCell(c,c.name)}</td><td>${fmt$(c.current_price)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td class="${cls(ch(c,"7d")||0)}">${pct(ch(c,"7d"))}</td><td class="${cls(ch(c,"30d")||0)}">${pct(ch(c,"30d"))}</td><td>${fmtBig(c.total_volume)}</td><td>${c.market_cap?(c.total_volume/c.market_cap).toFixed(3):"—"}</td></tr>`).join("");
  document.querySelectorAll(".meta").forEach(el=>el.textContent=
   `Denominators: ${a.alts.length} filtered alts of top ${markets.length}; breadth n 24h=${a.win["24h"].n}, 7d=${a.win["7d"].n}, 30d=${a.win["30d"].n} · filter: stable-like $0.90–$1.10 and |30d| < 3%, wrapped/LST excluded, SOL excluded for breadth · market as-of ${a.coverage.asOf||ts} · ${cached?"cached sample, fetched":"live, fetched"} ${ts} · Powered by CoinGecko data · Solana network`);
  document.querySelectorAll(".skeleton-text,.big.skeleton").forEach(e=>e.classList.remove("skeleton-text","skeleton")); const setBar=(id,v)=>{const el=$(id);if(el)requestAnimationFrame(()=>el.style.width=clamp(v,0,100)+"%");}; setBar("breadthBar",a.win["30d"].green); setBar("concBar",a.conc); setBar("netBar",net.tps?net.tps/30:0); setBar("epochBar",net.epochPct||0);
@@ -274,8 +286,8 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
   const tokens=ids.map(id=>byId[id]).filter(Boolean);
   return {name,tokens,...cohortScore(tokens,sol,altTurn)};}).sort((x,y)=>y.score-x.score);
  const leader=cohortRows[0], confirmed=leader.breadth>=60;
- $("cohorts").innerHTML="<tr><th>Cohort</th><th>n</th><th>r24 vs SOL</th><th>r7 vs SOL</th><th>Breadth24</th><th>Turnover q</th><th>Score</th><th>Status</th></tr>"+
-  cohortRows.map((c,i)=>`<tr><td><b>${c.name}</b></td><td>${c.n}/${COHORTS[c.name].length}</td><td class="${cls(c.r24)}">${pct(c.r24,1)}</td><td class="${cls(c.r7)}">${pct(c.r7,1)}</td><td>${c.breadthCount}/${c.n} (${c.breadth.toFixed(0)}%)</td><td>${c.q.toFixed(2)}</td><td><b>${c.score.toFixed(3)}</b><span class="scorebar"><i data-w="${clamp((c.score+1)/2*100,2,100).toFixed(1)}"></i></span></td><td>${i===0?(confirmed?"confirmed leader":"leader, unconfirmed (breadth under 60%)"):""}</td></tr>`).join("");
+ $("cohorts").innerHTML="<tr><th>Cohort</th><th>Tokens</th><th>n</th><th>r24 vs SOL</th><th>r7 vs SOL</th><th>Breadth24</th><th>Turnover q</th><th>Score</th><th>Status</th></tr>"+
+  cohortRows.map((c,i)=>`<tr><td><b>${c.name}</b></td><td><span class="token-stack">${c.tokens.map(t=>coinIcon(t,"stack-icon")).join("")}</span><small class="token-symbols">${c.tokens.map(t=>esc(t.symbol.toUpperCase())).join(" · ")}</small></td><td>${c.n}/${COHORTS[c.name].length}</td><td class="${cls(c.r24)}">${pct(c.r24,1)}</td><td class="${cls(c.r7)}">${pct(c.r7,1)}</td><td>${c.breadthCount}/${c.n} (${c.breadth.toFixed(0)}%)</td><td>${c.q.toFixed(2)}</td><td><b>${c.score.toFixed(3)}</b><span class="scorebar"><i data-w="${clamp((c.score+1)/2*100,2,100).toFixed(1)}"></i></span></td><td>${i===0?(confirmed?"confirmed leader":"leader, unconfirmed (breadth under 60%)"):""}</td></tr>`).join("");
  const flags=[];
  cohortRows.forEach(c=>{if(c.q>=0.8&&Math.abs(c.r24)<1)flags.push("VOLUME_LEADS_PRICE · "+c.name);
   const vol=c.tokens.reduce((x,t)=>x+t.total_volume,0),topV=Math.max(...c.tokens.map(t=>t.total_volume));
@@ -285,7 +297,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  $("flags").innerHTML=flags.length?flags.map(f=>`<span class="chip">${f}</span>`).join(""):'<span class="chip">No divergence flags</span>';
  $("receipts").innerHTML=cohortRows.map(c=>`<h3>${c.name} · score ${c.score.toFixed(3)} = 0.5(${c.M24.toFixed(2)}) + 0.25(${c.M7.toFixed(2)}) + 0.15(${c.B.toFixed(2)}) + 0.10(${c.A.toFixed(2)})</h3>`+
   "<table><tr><th>Token</th><th>CoinGecko ID</th><th>24h</th><th>7d</th><th>Turnover</th></tr>"+
-  c.tokens.map(t=>`<tr><td><b>${t.symbol.toUpperCase()}</b></td><td>${t.id}</td><td>${pct(ch(t,"24h"))}</td><td>${pct(ch(t,"7d"))}</td><td>${t.market_cap?(t.total_volume/t.market_cap).toFixed(3):"—"}</td></tr>`).join("")+"</table>").join("");
+  c.tokens.map(t=>`<tr><td>${coinCell(t,t.name)}</td><td>${esc(t.id)}</td><td>${pct(ch(t,"24h"))}</td><td>${pct(ch(t,"7d"))}</td><td>${t.market_cap?(t.total_volume/t.market_cap).toFixed(3):"—"}</td></tr>`).join("")+"</table>").join("");
  growBars($("cohorts-sec")); STATE.cohorts=cohortRows;STATE.flags=flags;STATE.leader=leader.name;STATE.confirmed=confirmed;
  // Since last visit + stale state
  try{const prev=JSON.parse(localStorage.getItem("divergence-daily")||"null");
@@ -539,7 +551,7 @@ function watchCoins(){try{return JSON.parse(localStorage.getItem("divergence-wat
 function renderWatch(){
  if(!STATE||!$("watchList"))return;const limit=Number($("watchAlert").value||10);
  const coins=watchCoins().map(id=>STATE.a.alts.find(c=>c.id===id)).filter(Boolean);
- $("watchList").innerHTML=coins.length?coins.map(c=>{const m=ch(c,"24h")||0;return `<div class="watch-item"><span><b>${c.symbol.toUpperCase()}</b> ${fmt$(c.current_price)}<br><span class="${cls(m)}">${pct(m)} 24h</span> · 7d ${pct(ch(c,"7d"))} ${Math.abs(m)>=limit?"· ⚠ alert level":""}</span><button data-remove="${c.id}" class="ghost" type="button">Remove</button></div>`;}).join(""):'<p class="note">No coins yet. Add the coins you actually hold or follow.</p>';
+ $("watchList").innerHTML=coins.length?coins.map(c=>{const m=ch(c,"24h")||0;return `<div class="watch-item"><span class="watch-main">${coinIcon(c,"watch-icon")}<span><b>${esc(c.symbol.toUpperCase())}</b> <small>${esc(c.name||"")}</small> ${fmt$(c.current_price)}<br><span class="${cls(m)}">${pct(m)} 24h</span> · 7d ${pct(ch(c,"7d"))} ${Math.abs(m)>=limit?"· ⚠ alert level":""}</span></span><button data-remove="${c.id}" class="ghost" type="button">Remove</button></div>`;}).join(""):'<p class="note">No coins yet. Add the coins you actually hold or follow.</p>';
  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{localStorage.setItem("divergence-watch",JSON.stringify(watchCoins().filter(x=>x!==b.dataset.remove)));renderWatch();});
  const hits=coins.filter(c=>Math.abs(ch(c,"24h")||0)>=limit);
  if(hits.length&&"Notification" in window&&Notification.permission==="granted")new Notification("Divergence Daily alert",{body:hits.map(c=>c.symbol.toUpperCase()+" "+pct(ch(c,"24h"))+" in 24h").join(", ")});
@@ -555,7 +567,7 @@ function checkExit(){
  if(!pool||!pool.reserve_usd||!trade)return;
  const share=trade/pool.reserve_usd*100,one=pool.reserve_usd*0.01,two=pool.reserve_usd*0.02;
  const read=share<1?"Small against this pool. Still check the live quote and fees.":share<2?"Noticeable. Expect some price movement and compare quotes.":share<5?"Large for this pool. Split the trade or find a deeper pool.":"Too large for comfort here. The exit door is narrow; use a deeper pool or much smaller size.";
- $("exitResult").innerHTML=`<b>${fmtMoney(trade)} is ${share.toFixed(2)}% of the ${fmtMoney(pool.reserve_usd)} pool.</b> ${read}<br><span class="note">Size guide: 1% of pool = ${fmtMoney(one)} · 2% = ${fmtMoney(two)}. Rough check against this one pool's reserve denominator only, not a swap quote and not a SOL liquidity claim.</span>`;
+ $("exitResult").innerHTML=`<span class="exit-pool-brand">${poolIcons(pool)}<b>${esc(pool.name)}</b></span><b>${fmtMoney(trade)} is ${share.toFixed(2)}% of the ${fmtMoney(pool.reserve_usd)} pool.</b> ${read}<br><span class="note">Size guide: 1% of pool = ${fmtMoney(one)} · 2% = ${fmtMoney(two)}. Rough check against this one pool's reserve denominator only, not a swap quote and not a SOL liquidity claim.</span>`;
 }
 
 
