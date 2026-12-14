@@ -393,3 +393,66 @@ body.calm .menu-live i{animation:none}
 /* Menu open: nav backdrop-filter would trap fixed panel/backdrop inside nav */
 body.menu-open .nav{z-index:59;backdrop-filter:none;-webkit-backdrop-filter:none}
 .menu-btn{position:relative;z-index:61}
+
+/* De-slop: flat navy, one accent, type and whitespace do the work.
+   No gradient rain, no glow, no floating-card shadows. Coral and amber
+   remain only as functional negative / warning colours. */
+:root{--bg:#0a0f1e;--panel:#10172b;--panel2:#10172b;--line:#232c47;--line2:#303c5e;--text:#f4f6fb;--muted:#9aa7c2;--faint:#6b7a99;--accent:#b8f23a;--violet:#b8f23a;--teal:#b8f23a;--coral:#ff6b5a;--neg:#ff6b5a;--warn:#e8c15a;--r:12px}
+body{background:var(--bg);font-size:16.5px;line-height:1.65}
+.glow{display:none!important}
+*,*::before,*::after{box-shadow:none!important}
+body,.verdict,.card,.panel,.overview-card,.tool-card,.menu-panel,button,.overview-cta,.bar i,.ratio-fill,.ratio-bar i,.flip-track i,.progress i,.skeleton-text,.big.skeleton{background-image:none!important}
+h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent);animation:none}
+.verdict::after,.bar i::after{display:none}
+.dot,.live-pill i,.menu-dot,.coin-dots i.up{box-shadow:none!important}
+.nav{background:#0a0f1e;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);padding:16px clamp(16px,4vw,44px)}
+.rail{background:#0a0f1e;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+.menu-backdrop{background:rgba(4,6,16,.66);backdrop-filter:none;-webkit-backdrop-filter:none}
+.wrap{max-width:1120px;padding:0 clamp(16px,4vw,36px) 72px}
+.hero-head{padding:clamp(56px,9vw,104px) 0 40px}
+.eyebrow,.eyebrow-sm{color:var(--accent);letter-spacing:.18em}
+h1{font-size:clamp(44px,7vw,84px);line-height:1.0;font-weight:800;margin-bottom:26px}
+.tag{font-size:clamp(17px,2.1vw,20px);max-width:680px}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;line-height:1.12;margin-bottom:18px}
+h3{color:var(--text)}
+section{margin-top:clamp(40px,6vw,72px)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:clamp(28px,4.5vw,52px)}
+.verdict-big{color:var(--text);font-size:clamp(46px,7.5vw,88px);font-weight:800}
+.vbox{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 0 4px}
+.vbox h3{color:var(--muted)}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(24px,3.2vw,36px)}
+.panel:hover,.card:hover{transform:none;border-color:var(--line2)}
+.overview-card{background:transparent;border:0;border-top:2px solid var(--line);border-radius:0;padding:26px 2px;min-height:0}
+.overview-card:hover,.overview-card:focus-visible{transform:none;border-top-color:var(--accent)}
+.tool-card{background:transparent;border:1px solid var(--line);border-radius:12px}
+.big{font-weight:800}
+button,.overview-cta{background:var(--accent);color:#16240a;border-radius:10px;font-weight:800}
+button:hover{filter:brightness(1.06);transform:none}
+button.ghost{background:transparent;border:1px solid var(--line2);color:var(--text)}
+button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.seg{background:transparent;border:1px solid var(--line2);border-radius:10px}
+.seg button.active,.mode-row .seg button[aria-pressed="true"]{background:var(--accent);color:#16240a}
+.chip{background:transparent;border:1px solid var(--line2)}
+.chip:hover{transform:none;border-color:var(--accent);color:var(--accent)}
+.bar,.scorebar,.flip-track{background:#1d2745}
+.bar i,.scorebar i,.flip-track i,.progress i{background:var(--accent)}
+.ratio-fill.reserve{background:var(--warn)}
+.ratio-fill.volume{background:var(--accent)}
+.ratio-bar i{background:var(--coral)}
+.skeleton-text,.big.skeleton{background:#16203c;animation:skel 1.4s infinite}
+.navlinks a.active,.rail a.active{background:var(--accent);color:#16240a;border-color:transparent}
+.rail a{border:1px solid var(--line2);background:transparent}
+.menu-btn{background:transparent;border:1px solid var(--line2);border-radius:10px}
+.menu-btn:hover{background:#131c36;border-color:var(--line2);color:var(--text)}
+.menu-panel{background:#0e1528;border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.45)!important}
+.menu-panel a.menu-link{border-radius:8px}
+.menu-panel a.menu-link:hover{background:#16203c}
+.menu-panel a.menu-link.active{background:var(--accent);color:#16240a}
+.menu-panel a.menu-link.active .menu-dot{background:#16240a}
+.menu-dot{background:var(--muted)}
+.menu-close{background:transparent;border:1px solid var(--line2)}
+.menu-close:hover{border-color:var(--coral);color:var(--coral)}
+img,canvas{border-radius:12px}
+.reveal{transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+@media(max-width:760px){.hero-head{padding:44px 0 28px}h1{font-size:clamp(40px,12vw,56px)}.menu-panel{border-radius:16px 16px 0 0}}
+@media(max-width:760px){.lock-word{display:none}.nav{gap:12px;padding:12px 14px}.menu-btn{margin-left:auto;padding:9px 14px}}

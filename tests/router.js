@@ -35,3 +35,10 @@ for(const needle of ['menuBackdrop','menuClose','classList.add("open")','Escape'
   if(!js.includes(needle)) throw new Error('missing menu js '+needle);
 }
 console.log('menu PASS');
+// De-slop: flat navy, one accent, no gradient rain or glow in the final layer
+const deslop=css.split('/* De-slop:')[1]||'';
+for(const needle of ['--bg:#0a0f1e','--accent:#b8f23a','.glow{display:none!important}','background-image:none!important','box-shadow:none!important','.overview-card{background:transparent;border:0;border-top:2px']) {
+  if(!deslop.includes(needle)) throw new Error('missing de-slop '+needle);
+}
+if(deslop.includes('linear-gradient')||deslop.includes('radial-gradient')) throw new Error('gradient in de-slop layer');
+console.log('de-slop PASS');
