@@ -61,3 +61,9 @@ for(const needle of ['/* Token pics + brand feel */','.coin-icon','.coin-cell','
   if(!css.includes(needle)) throw new Error('missing token pic css '+needle);
 }
 console.log('token pics + brand feel PASS');
+
+// Research clear wins: market strip, searchable sortable table, sparklines, keyboard search
+for(const needle of ['market-strip reveal','id="stripSol"','id="coinSearch"','press / anywhere']) if(!html.includes(needle)) throw new Error('missing strip/search '+needle);
+for(const needle of ['renderMovers','sparkSVG','sparkline=true','sort-btn','coinSearch']) if(!js.includes(needle)) throw new Error('missing table js '+needle);
+for(const needle of ['.market-strip','.coin-search','position:sticky']) if(!css.includes(needle)) throw new Error('missing table css '+needle);
+console.log('market strip + searchable sortable table PASS');

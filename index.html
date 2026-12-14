@@ -74,6 +74,13 @@
  <p class="meta"></p>
 </section>
 
+<section class="market-strip reveal" data-view="overview" aria-label="Market at a glance">
+<div><span>SOL price</span><strong id="stripSol">—</strong><small id="stripSolSub">24h</small></div>
+<div><span>Network load</span><strong id="stripTps">—</strong><small>non-vote TPS</small></div>
+<div><span>Coins up · 30d</span><strong id="stripBreadth">—</strong><small id="stripBreadthSub">filtered alts</small></div>
+<div><span>Parked digital dollars</span><strong id="stripStable">—</strong><small>of headline cap</small></div>
+<div><span>Global market cap</span><strong id="stripGlobal">—</strong><small id="stripGlobalSub">24h</small></div>
+</section>
 <section id="overview" class="overview reveal" data-view="overview" aria-label="Overview">
 <div class="overview-head"><div><p class="eyebrow-sm">Detailed overview</p><h2>Today in one screen</h2><p class="plain-sub">The verdict and key numbers first. Open a menu item for the full proof, tools, and receipts behind each number.</p></div><a class="overview-cta" href="#act">Act today →</a></div>
 <div class="overview-grid">
@@ -195,7 +202,7 @@ A = 2q - 1, q = percentile of cohort median turnover among filtered alts. Confir
 
 <section class="panel reveal" data-view="findings"><div class="share-head"><div><p class="eyebrow-sm">Universe</p><h2 id="moversTitle">Filtered alts</h2></div>
 <div class="btns"><button id="csvBtn" class="ghost">Download CSV</button><button id="refreshBtn">Refresh live data</button></div></div>
-<div class="scroll"><table id="movers"></table></div><p class="source-note">Powered by CoinGecko data · Solana network</p></section>
+<div class="table-tools"><label class="coin-search"><span>Search coins</span><input id="coinSearch" type="search" placeholder="Name or symbol, e.g. BONK" autocomplete="off"></label><span class="note">Tap a column to sort · press / anywhere to search</span><span id="moversCount" class="note" role="status"></span></div><div class="scroll"><table id="movers"></table></div><p class="source-note">Powered by CoinGecko data · Solana network</p></section>
 
 <section id="archive" class="panel reveal" data-view="archive"><p class="eyebrow-sm">Archive</p><h2>Past snapshots, by date</h2>
 <p class="plain-sub">Pick a date to see that day's verdict and proof numbers. The labelled sample is built in. Your own daily snapshots are saved in this browser only.</p>

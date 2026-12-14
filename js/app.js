@@ -112,7 +112,7 @@ async function load(){
  const rpcP=Promise.allSettled([rpc("getHealth"),rpc("getSlot"),rpc("getRecentPerformanceSamples",[5]),rpc("getEpochInfo"),rpc("getVoteAccounts")]);
  try{
   const [markets,trending,global,chart,cohortCoins]=await Promise.all([
-   cg("/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d,30d"),
+   cg("/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d,30d&sparkline=true"),
    cg("/search/trending"),cg("/global"),cg("/coins/solana/market_chart?vs_currency=usd&days=30&interval=daily"),
    cg("/coins/markets?vs_currency=usd&ids="+Object.values(COHORTS).flat().join(",")+"&price_change_percentage=24h,7d,30d")]);
   const r=await rpcP,v=i=>r[i].status==="fulfilled"?r[i].value:null;
@@ -264,13 +264,11 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
  const gd=global.data||{};
  countUp($("globalMcap"),gd.total_market_cap&&gd.total_market_cap.usd,v=>fmtBig(v));
  $("globalSub").innerHTML=`<span class="${cls(gd.market_cap_change_percentage_24h_usd||0)}">${pct(gd.market_cap_change_percentage_24h_usd)} 24h</span> · BTC dom ${gd.market_cap_percentage?gd.market_cap_percentage.btc.toFixed(1)+"%":"—"}`;
+ if($("stripSol")){$("stripSol").textContent=fmt$(sol.current_price);$("stripSolSub").innerHTML=`<span class="${cls(ch(sol,"24h")||0)}">${pct(ch(sol,"24h"))} 24h</span>`;$("stripTps").textContent=net.tps?Math.round(net.tps).toLocaleString():"—";$("stripBreadth").textContent=a.win["30d"].count+" of "+a.win["30d"].n;$("stripBreadthSub").textContent=a.win["30d"].green.toFixed(0)+"% up · typical "+pct(a.win["30d"].median,1);$("stripStable").textContent=a.stableShare.toFixed(0)+"%";$("stripGlobal").textContent=fmtBig(gd.total_market_cap&&gd.total_market_cap.usd);$("stripGlobalSub").innerHTML=`<span class="${cls(gd.market_cap_change_percentage_24h_usd||0)}">${pct(gd.market_cap_change_percentage_24h_usd)} 24h</span>`;}
  $("churnTable").innerHTML="<tr><th>Coin</th><th>Vol/Mcap</th><th>24h</th><th>Read</th></tr>"+
   a.churn.map(c=>`<tr><td>${coinCell(c,c.name)}</td><td>${c.ratio.toFixed(3)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td>${c.ratio>0.25?(ch(c,"24h")>1?"momentum":"distribution"):"normal"}</td></tr>`).join("");
  $("trending").innerHTML=trend.slice(0,10).map(c=>`<span class="chip coin-chip">${coinIcon(c,"chip-icon")}<span>#${c.market_cap_rank||"—"} ${esc(c.symbol)}</span></span>`).join("");
- const coins=MODE==="filtered"?a.alts:markets;
- $("moversTitle").textContent=MODE==="filtered"?`Filtered alts (n=${a.alts.length})`:`RAW top ${markets.length} (stablecoins + wrapped included)`;
- $("movers").innerHTML="<tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>30d</th><th>Volume</th><th>Turnover</th></tr>"+
-  coins.map((c,i)=>`<tr><td>${i+1}</td><td>${coinCell(c,c.name)}</td><td>${fmt$(c.current_price)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td class="${cls(ch(c,"7d")||0)}">${pct(ch(c,"7d"))}</td><td class="${cls(ch(c,"30d")||0)}">${pct(ch(c,"30d"))}</td><td>${fmtBig(c.total_volume)}</td><td>${c.market_cap?(c.total_volume/c.market_cap).toFixed(3):"—"}</td></tr>`).join("");
+ STATE.moverCoins=MODE==="filtered"?a.alts:markets; STATE.moversN=markets.length; renderMovers();
  document.querySelectorAll(".meta").forEach(el=>el.textContent=
   `Denominators: ${a.alts.length} filtered alts of top ${markets.length}; breadth n 24h=${a.win["24h"].n}, 7d=${a.win["7d"].n}, 30d=${a.win["30d"].n} · filter: stable-like $0.90–$1.10 and |30d| < 3%, wrapped/LST excluded, SOL excluded for breadth · market as-of ${a.coverage.asOf||ts} · ${cached?"cached sample, fetched":"live, fetched"} ${ts} · Powered by CoinGecko data · Solana network`);
  document.querySelectorAll(".skeleton-text,.big.skeleton").forEach(e=>e.classList.remove("skeleton-text","skeleton")); const setBar=(id,v)=>{const el=$(id);if(el)requestAnimationFrame(()=>el.style.width=clamp(v,0,100)+"%");}; setBar("breadthBar",a.win["30d"].green); setBar("concBar",a.conc); setBar("netBar",net.tps?net.tps/30:0); setBar("epochBar",net.epochPct||0);
@@ -616,3 +614,25 @@ function checkExit(){
  addEventListener("hashchange",()=>applyRoute(true));
  applyRoute(true);requestAnimationFrame(()=>window.scrollTo(0,0));syncOverview();setInterval(syncOverview,1000);
 })();
+
+// Market-terminal clear wins: searchable, sortable coin table with 7d sparklines
+let MOVER_SORT={key:"rank",dir:1};
+function sparkSVG(c){const pts=c&&c.sparkline_in_7d&&c.sparkline_in_7d.price;if(!pts||pts.length<2)return '<span class="note">—</span>';
+ const min=Math.min(...pts),max=Math.max(...pts),range=(max-min)||1;
+ const line=pts.filter((_,i)=>i%4===0||i===pts.length-1).map((v,i,arr)=>((i/(arr.length-1))*96).toFixed(1)+","+(26-((v-min)/range)*22).toFixed(1)).join(" ");
+ const up=pts[pts.length-1]>=pts[0];
+ return `<svg class="spark ${up?"pos":"neg"}" viewBox="0 0 96 28" width="96" height="28" role="img" aria-label="7 day price ${up?"up":"down"}"><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;}
+function renderMovers(){if(!STATE||!STATE.moverCoins||!$("movers"))return;
+ const q=(($("coinSearch")&&$("coinSearch").value)||"").trim().toLowerCase();
+ let coins=STATE.moverCoins.map((c,i)=>({c,rank:i+1})).filter(x=>!q||String(x.c.name).toLowerCase().includes(q)||String(x.c.symbol).toLowerCase().includes(q));
+ const val=x=>{const c=x.c;switch(MOVER_SORT.key){case "price":return c.current_price||0;case "24h":return ch(c,"24h")??-1e9;case "7d":return ch(c,"7d")??-1e9;case "30d":return ch(c,"30d")??-1e9;case "volume":return c.total_volume||0;case "turnover":return c.market_cap?c.total_volume/c.market_cap:0;default:return x.rank;}};
+ coins.sort((x,y)=>(val(x)-val(y))*MOVER_SORT.dir);
+ $("moversTitle").textContent=MODE==="filtered"?`Filtered alts (n=${STATE.a.alts.length})`:`RAW top ${STATE.moversN} (stablecoins + wrapped included)`;
+ if($("moversCount"))$("moversCount").textContent=coins.length+" shown";
+ const th=(key,label)=>`<th><button type="button" class="sort-btn" data-sort="${key}" aria-label="Sort by ${label}">${label}${MOVER_SORT.key===key?(MOVER_SORT.dir>0?" ↑":" ↓"):""}</button></th>`;
+ $("movers").innerHTML="<tr>"+th("rank","#")+"<th>Coin</th>"+th("price","Price")+th("24h","24h")+th("7d","7d")+th("30d","30d")+th("volume","Volume")+th("turnover","Turnover")+"<th>Last 7 days</th></tr>"+
+  (coins.length?coins.map(({c,rank})=>`<tr><td>${rank}</td><td>${coinCell(c,c.name)}</td><td>${fmt$(c.current_price)}</td><td class="${cls(ch(c,"24h")||0)}">${pct(ch(c,"24h"))}</td><td class="${cls(ch(c,"7d")||0)}">${pct(ch(c,"7d"))}</td><td class="${cls(ch(c,"30d")||0)}">${pct(ch(c,"30d"))}</td><td>${fmtBig(c.total_volume)}</td><td>${c.market_cap?(c.total_volume/c.market_cap).toFixed(3):"—"}</td><td>${sparkSVG(c)}</td></tr>`).join(""):'<tr><td colspan="9">No coin matches that search.</td></tr>');
+ document.querySelectorAll(".sort-btn").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.sort;if(MOVER_SORT.key===k)MOVER_SORT.dir*=-1;else MOVER_SORT={key:k,dir:k==="rank"?1:-1};renderMovers();}));}
+(function(){const s=$("coinSearch");if(s)s.addEventListener("input",renderMovers);
+ addEventListener("keydown",e=>{const tag=(e.target&&e.target.tagName)||"";if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+  if(e.key==="/"||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();location.hash="#findings";setTimeout(()=>{const el=$("coinSearch");if(el)el.focus();},60);}});})();

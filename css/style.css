@@ -670,3 +670,21 @@ body.calm{--accent:#3d7a52;--accent-bright:#9cc184;--neg:#c96a5e}
 .sol-icon{width:34px;height:34px}.exit-pool-brand{display:flex;align-items:center;gap:9px;margin-bottom:8px}
 .brand-note{max-width:760px}
 @media(max-width:640px){.coin-copy small{max-width:110px}.token-symbols{display:none}}
+
+/* Market strip + terminal table (DeFiLlama/CoinGecko clear wins, light theme kept) */
+.market-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#ffffff;border:1px solid var(--line2);border-radius:14px;margin:22px 0 6px;overflow:hidden}
+.market-strip>div{padding:16px 18px;border-left:1px solid var(--line2);min-width:0}
+.market-strip>div:first-child{border-left:0}
+.market-strip span{display:block;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market-strip strong{display:block;font-size:26px;line-height:1.15;margin:4px 0 2px;white-space:nowrap}
+.market-strip small{color:var(--muted);font-size:13px}
+.table-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 10px}
+.coin-search{display:flex;align-items:center;gap:10px;font-weight:700}
+.coin-search input{padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:#ffffff;font:inherit;min-width:240px}
+.coin-search input:focus{outline:2px solid var(--accent-bright);outline-offset:1px}
+.sort-btn{background:none;border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 0;white-space:nowrap}
+.sort-btn:hover{color:var(--accent)}
+table th{position:sticky;top:0;background:#ffffff;z-index:1}
+#movers td:nth-child(n+3),#movers th:nth-child(n+3){text-align:right}
+.spark{vertical-align:middle}
+@media(max-width:900px){.market-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.market-strip>div{border-top:1px solid var(--line2)}.market-strip>div:nth-child(-n+2){border-top:0}.market-strip>div:nth-child(odd){border-left:0}.coin-search input{min-width:0;width:100%}.coin-search{flex:1}}
