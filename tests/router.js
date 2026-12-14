@@ -42,3 +42,10 @@ for(const needle of ['--bg:#0a0f1e','--accent:#b8f23a','.glow{display:none!impor
 }
 if(deslop.includes('linear-gradient')||deslop.includes('radial-gradient')) throw new Error('gradient in de-slop layer');
 console.log('de-slop PASS');
+// Light clean theme + menu formatting: white sections, sheet under 900px, no squeezed columns
+const light=css.split('/* Light clean theme')[1]||'';
+for(const needle of ['--bg:#f6f8f6','--panel:#ffffff','--accent:#2e8b00','--accent-bright:#8dc63f','.nav{background:#ffffff','.menu-panel{background:#ffffff','grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.95fr)','@media(max-width:900px)','max-height:calc(100dvh - 92px)','.menu-groups{grid-template-columns:minmax(0,1fr)','.menu-copy{min-width:0']) {
+  if(!light.includes(needle)) throw new Error('missing light/menu '+needle);
+}
+if(light.includes('linear-gradient')||light.includes('radial-gradient')) throw new Error('gradient in light layer');
+console.log('light theme + menu formatting PASS');

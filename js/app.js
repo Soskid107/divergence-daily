@@ -503,7 +503,7 @@ if(!btn||!panel)return;
 let timer=null;
 const isOpen=()=>btn.getAttribute("aria-expanded")==="true";
 function open(){clearTimeout(timer);panel.hidden=false;if(backdrop)backdrop.hidden=false;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{panel.classList.add("open");if(backdrop)backdrop.classList.add("open");}));
+ void panel.offsetWidth;panel.classList.add("open");if(backdrop)backdrop.classList.add("open");
  btn.setAttribute("aria-expanded","true");document.body.classList.add("menu-open");}
 function close(refocus){panel.classList.remove("open");if(backdrop)backdrop.classList.remove("open");
  btn.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open");
