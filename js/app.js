@@ -497,14 +497,25 @@ sync();load();loadOnchain();setInterval(()=>{load();loadOnchain();},180000);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.08});
 document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=REDUCED?"0ms":((i%3)*90)+"ms";io.observe(el);});
 
-// Top menu
-(function(){const btn=document.getElementById("menuBtn"),panel=document.getElementById("menuPanel");
+// Top menu: professional dropdown panel, mobile bottom sheet
+(function(){const btn=document.getElementById("menuBtn"),panel=document.getElementById("menuPanel"),backdrop=document.getElementById("menuBackdrop"),closeBtn=document.getElementById("menuClose");
 if(!btn||!panel)return;
-const close=()=>{panel.hidden=true;btn.setAttribute("aria-expanded","false");};
-btn.addEventListener("click",e=>{e.stopPropagation();const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));});
+let timer=null;
+const isOpen=()=>btn.getAttribute("aria-expanded")==="true";
+function open(){clearTimeout(timer);panel.hidden=false;if(backdrop)backdrop.hidden=false;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{panel.classList.add("open");if(backdrop)backdrop.classList.add("open");}));
+ btn.setAttribute("aria-expanded","true");document.body.classList.add("menu-open");}
+function close(refocus){panel.classList.remove("open");if(backdrop)backdrop.classList.remove("open");
+ btn.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open");
+ clearTimeout(timer);timer=setTimeout(()=>{panel.hidden=true;if(backdrop)backdrop.hidden=true;},REDUCED?0:200);
+ if(refocus)btn.focus();}
+btn.addEventListener("click",e=>{e.stopPropagation();isOpen()?close():open();});
+if(closeBtn)closeBtn.addEventListener("click",()=>close(true));
+if(backdrop)backdrop.addEventListener("click",()=>close());
 panel.addEventListener("click",e=>{if(e.target.closest("a"))close();});
-document.addEventListener("click",e=>{if(!panel.hidden&&!e.target.closest(".nav"))close();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});})();
+document.addEventListener("click",e=>{if(isOpen()&&!e.target.closest(".nav"))close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&isOpen())close(true);});
+addEventListener("hashchange",()=>{if(isOpen())close();});})();
 
 // Adoption edge: act today, my coins, exit-door checker
 let ROLE=localStorage.getItem("divergence-role")||"creator";

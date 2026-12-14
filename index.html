@@ -13,18 +13,29 @@
 <a class="brand" href="#overview">Divergence&nbsp;Daily</a>
 <div class="navlinks"><a href="#overview">Overview</a><a href="#trust">Trust check</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Coin groups</a><a href="#findings">Findings</a><a href="#method">Method</a></div>
 <div id="status" class="status live-status" role="status"><span class="pulse" aria-hidden="true"></span><span id="statusText">LIVE · loading</span></div>
-<button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menuPanel">Menu</button>
-<div id="menuPanel" class="menu-panel" hidden>
-<a href="#overview">Overview · verdict and key numbers</a>
-<a href="#act">Act today · tools, watchlist, exit-door checker</a>
-<a href="#trust">Trust check · since yesterday, freshness, evidence</a>
-<a href="#evidence">Proof · breadth, concentration, network</a>
-<a href="#onchain">Where money actually trades</a>
-<a href="#cohorts-sec">Coin groups · DeFi, DePIN, Memes</a>
-<a href="#findings">More findings · digital dollars</a>
-<a href="#archive">Archive · past snapshots</a>
-<a href="#brief">Brief · copy script and thread</a>
-<a href="#method">Method · how it works and limits</a>
+<button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menuPanel"><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span><span class="menu-chev" aria-hidden="true">▾</span></button>
+<div id="menuBackdrop" class="menu-backdrop" hidden></div>
+<div id="menuPanel" class="menu-panel" role="menu" aria-label="Site menu" hidden>
+<div class="menu-head"><div><strong>Explore Divergence Daily</strong><small>Verdict first. Proof and tools one tap away.</small></div><button id="menuClose" class="menu-close" type="button" aria-label="Close menu">✕</button></div>
+<div class="menu-groups">
+<div class="menu-group"><p class="menu-group-title">Start here</p>
+<a class="menu-link" href="#overview"><span class="menu-dot" style="--dot:#B8F23A" aria-hidden="true"></span><span class="menu-copy"><strong>Overview</strong><small>Verdict and key numbers</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#act"><span class="menu-dot" style="--dot:#7B4DFF" aria-hidden="true"></span><span class="menu-copy"><strong>Act today</strong><small>Tools, watchlist, exit-door checker</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+</div>
+<div class="menu-group"><p class="menu-group-title">Evidence</p>
+<a class="menu-link" href="#trust"><span class="menu-dot" style="--dot:#14D6C4" aria-hidden="true"></span><span class="menu-copy"><strong>Trust check</strong><small>Since yesterday, freshness, evidence</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#evidence"><span class="menu-dot" style="--dot:#B8F23A" aria-hidden="true"></span><span class="menu-copy"><strong>Proof</strong><small>Breadth, concentration, network</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#onchain"><span class="menu-dot" style="--dot:#FF6B5A" aria-hidden="true"></span><span class="menu-copy"><strong>Pools</strong><small>Where money actually trades</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#cohorts-sec"><span class="menu-dot" style="--dot:#7B4DFF" aria-hidden="true"></span><span class="menu-copy"><strong>Coin groups</strong><small>DeFi, DePIN, Memes</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#findings"><span class="menu-dot" style="--dot:#ffd166" aria-hidden="true"></span><span class="menu-copy"><strong>Findings</strong><small>Digital dollars and more</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+</div>
+<div class="menu-group"><p class="menu-group-title">Share &amp; learn</p>
+<a class="menu-link" href="#brief"><span class="menu-dot" style="--dot:#14D6C4" aria-hidden="true"></span><span class="menu-copy"><strong>Brief</strong><small>Copy script and thread</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#archive"><span class="menu-dot" style="--dot:#a7b0d4" aria-hidden="true"></span><span class="menu-copy"><strong>Archive</strong><small>Past snapshots</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+<a class="menu-link" href="#method"><span class="menu-dot" style="--dot:#a7b0d4" aria-hidden="true"></span><span class="menu-copy"><strong>Method</strong><small>How it works and limits</small></span><span class="menu-arrow" aria-hidden="true">→</span></a>
+</div>
+</div>
+<div class="menu-foot"><span class="menu-live"><i aria-hidden="true"></i>LIVE</span><span>Powered by CoinGecko data · Solana network</span></div>
 </div></nav>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 <nav class="rail" aria-label="Sections"><a href="#overview">Overview</a><a href="#trust">Trust</a><a href="#act">Act today</a><a href="#evidence">Proof</a><a href="#onchain">Pools</a><a href="#cohorts-sec">Groups</a><a href="#findings">Findings</a><a href="#archive">Archive</a><a href="#brief">Brief</a><a href="#method">Method</a></nav>

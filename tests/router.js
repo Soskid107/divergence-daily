@@ -23,3 +23,15 @@ for(const banned of ['class="endpoint"','GET /coins','GET /search','GET /api/v3'
 }
 if(!html.split('<details id="method"')[1].includes('GET /api/v3/onchain')) throw new Error('method endpoints missing');
 console.log('refinement PASS');
+// Professional menu dropdown: grouped links, dots, descriptions, backdrop, mobile sheet
+for(const needle of ['id="menuBackdrop"','id="menuClose"','menu-groups','menu-group-title','menu-dot','menu-copy','menu-arrow','Explore Divergence Daily','Start here','Share &amp; learn','aria-haspopup="true"']) {
+  if(!html.includes(needle)) throw new Error('missing menu '+needle);
+}
+if((html.match(/class="menu-link"/g)||[]).length!==10) throw new Error('menu links != 10');
+for(const needle of ['.menu-panel.open','.menu-backdrop','.menu-dot','84dvh','menuPulse','prefers-reduced-motion']) {
+  if(!css.includes(needle)) throw new Error('missing menu css '+needle);
+}
+for(const needle of ['menuBackdrop','menuClose','classList.add("open")','Escape','hashchange']) {
+  if(!js.includes(needle)) throw new Error('missing menu js '+needle);
+}
+console.log('menu PASS');

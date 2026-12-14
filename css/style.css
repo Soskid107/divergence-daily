@@ -334,3 +334,62 @@ body.embed main>.share{display:block!important}
 @media(max-width:860px){.counter-visual{grid-template-columns:1fr}.counter-figure img{min-height:220px}}
 @media(max-width:760px){.act-grid{display:grid;grid-template-columns:1fr}.tool-card{padding:20px}.live-copy{flex:1 1 220px}}
 body.calm .live-pill i{animation:none}
+
+/* Professional menu dropdown 14 Dec: grouped panel, dots, descriptions, mobile sheet */
+.menu-btn{display:inline-flex;align-items:center;gap:10px;background:rgba(18,26,66,.72);border:1px solid var(--line2);color:var(--text);box-shadow:none;transition:border-color .2s,background .2s,color .2s}
+.menu-btn:hover{border-color:var(--teal);color:#fff;background:rgba(123,77,255,.18);box-shadow:none;transform:none}
+.menu-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.menu-bars{display:grid;gap:3.5px}
+.menu-bars i{display:block;width:17px;height:2px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .2s}
+.menu-chev{font-size:13px;color:var(--muted);transition:transform .25s}
+.menu-btn[aria-expanded="true"]{border-color:var(--violet);background:rgba(123,77,255,.22);color:#fff}
+.menu-btn[aria-expanded="true"] .menu-chev{transform:rotate(180deg)}
+.menu-btn[aria-expanded="true"] .menu-bars i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] .menu-bars i:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] .menu-bars i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+.menu-backdrop{position:fixed;inset:0;z-index:58;background:rgba(4,6,20,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
+.menu-backdrop.open{opacity:1}
+.menu-backdrop[hidden]{display:none}
+.menu-panel{position:absolute;top:calc(100% + 12px);right:clamp(16px,3.5vw,40px);z-index:60;width:min(720px,calc(100vw - 32px));min-width:0;padding:0;display:block;overflow:hidden;background:linear-gradient(165deg,#131c4a,#0b1132 55%,#0a1030);border:1px solid var(--line2);border-radius:20px;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(123,77,255,.12);opacity:0;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .2s ease,transform .22s cubic-bezier(.2,.9,.25,1.15);pointer-events:none}
+.menu-panel.open{opacity:1;transform:none;pointer-events:auto}
+.menu-panel[hidden]{display:none}
+.menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 14px;border-bottom:1px solid rgba(51,64,124,.55)}
+.menu-head strong{display:block;font-size:17px;letter-spacing:-.01em}
+.menu-head small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+.menu-close{flex:none;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(18,26,66,.9);border:1px solid var(--line2);color:var(--muted);font-size:14px;box-shadow:none}
+.menu-close:hover{color:#fff;border-color:var(--coral);box-shadow:none;transform:none}
+.menu-groups{display:grid;grid-template-columns:.85fr 1.25fr .95fr;gap:6px 18px;padding:14px 16px 10px}
+.menu-group-title{margin:2px 8px 8px;color:var(--faint);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.menu-panel a.menu-link{display:flex;align-items:center;gap:11px;padding:10px;border-radius:13px;color:var(--text);text-decoration:none;transition:background .18s,transform .18s}
+.menu-panel a.menu-link:hover,.menu-panel a.menu-link:focus-visible{background:rgba(123,77,255,.16);color:#fff;transform:translateX(3px);outline:none}
+.menu-panel a.menu-link:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+.menu-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dot,#B8F23A);box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#B8F23A) 18%,transparent);transition:transform .18s}
+.menu-panel a.menu-link:hover .menu-dot{transform:scale(1.35)}
+.menu-copy{min-width:0;flex:1}
+.menu-copy strong{display:block;font-size:15px;font-weight:750;line-height:1.25}
+.menu-copy small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.menu-arrow{flex:none;color:var(--faint);font-size:15px;opacity:0;transform:translateX(-5px);transition:opacity .18s,transform .18s,color .18s}
+.menu-panel a.menu-link:hover .menu-arrow,.menu-panel a.menu-link:focus-visible .menu-arrow{opacity:1;transform:none;color:var(--accent)}
+.menu-panel a.menu-link.active{background:linear-gradient(120deg,var(--violet),#5b8cff);color:#fff;box-shadow:0 10px 26px rgba(123,77,255,.4)}
+.menu-panel a.menu-link.active small{color:rgba(255,255,255,.82)}
+.menu-panel a.menu-link.active .menu-dot{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+.menu-panel a.menu-link.active .menu-arrow{opacity:1;transform:none;color:#fff}
+.menu-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 16px;border-top:1px solid rgba(51,64,124,.55);color:var(--faint);font-size:12.5px;font-weight:650}
+.menu-live{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:900;letter-spacing:.1em;font-size:11px}
+.menu-live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:menuPulse 1.8s ease-in-out infinite}
+@keyframes menuPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:760px){
+ .menu-panel{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:84dvh;overflow-y:auto;border-radius:24px;transform:translateY(28px);transform-origin:bottom center;box-shadow:0 -18px 70px rgba(0,0,0,.65)}
+ .menu-panel.open{transform:none}
+ .menu-panel::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--line2);margin:10px auto 0}
+ .menu-head{padding:12px 18px 12px}
+ .menu-groups{grid-template-columns:1fr;gap:10px;padding:12px 12px 6px}
+ .menu-panel a.menu-link{padding:12px 10px}
+ .menu-arrow{opacity:.55;transform:none}
+ body.menu-open{overflow:hidden}
+}
+@media(prefers-reduced-motion:reduce){.menu-panel,.menu-backdrop,.menu-bars i,.menu-chev,.menu-panel a.menu-link,.menu-arrow,.menu-dot{transition:none}.menu-live i{animation:none}}
+body.calm .menu-live i{animation:none}
+/* Menu open: nav backdrop-filter would trap fixed panel/backdrop inside nav */
+body.menu-open .nav{z-index:59;backdrop-filter:none;-webkit-backdrop-filter:none}
+.menu-btn{position:relative;z-index:61}
