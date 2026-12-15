@@ -1,5 +1,25 @@
 # Divergence Daily
 
+**Solana is busy, but most coins are losing.** A live CoinGecko
+divergence dashboard that checks whether chain activity matches market
+breadth.
+
+**Live demo:** https://soskid107.github.io/divergence-daily/
+**Demo thread:** https://x.com/AmagasakiLA/status/2132610263933235202
+
+![Divergence Daily](assets/screenshot-nav-hero.png)
+
+## Serious vs sample
+
+- **Live:** CoinGecko public market data and Solana mainnet RPC, refreshed
+  in the browser. No account, no wallet, no key needed.
+- **Sample:** the labelled snapshots in `sample/`, captured
+  14 December 2026, shown only when a live call fails or is rate-limited,
+  always with their capture time. Cached data is never presented as live.
+- **Poll:** the sentiment vote is stored only in your browser for that
+  day. This is a static site with no vote server, so no crowd total is
+  shown. A made-up percentage would be worse than none.
+
 I built Divergence Daily to answer one question in about 30 seconds: is
 Solana busy because the market is broadly healthy, or is the chain busy while
 most coins are still down?
@@ -11,7 +31,6 @@ nothing to install. It is a static site.
 Built during the Superteam Earn CoinGecko Long Tail bounty, Analytics, Data
 and Media track. Everything in this repo is new work from the bounty window.
 
-![Divergence Daily](assets/screenshot-nav-hero.png)
 
 ## What I found in the sample
 
