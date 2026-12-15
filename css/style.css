@@ -712,3 +712,57 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:900px){.menu-panel{top:12px;bottom:12px;max-height:none}}
 /* Content must never depend on a reveal observer firing */
 .reveal{opacity:1;transform:none}
+
+/* Sentiment poll: feeling vs breadth, local vote only, no crowd total */
+.sentiment-poll{background:#ffffff;border:1px solid var(--line);border-top:3px solid var(--accent-bright);border-radius:14px;padding:clamp(22px,3vw,32px);margin:22px 0 6px;min-width:0}
+.poll-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.poll-head h2{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 10px}
+.poll-head .plain-sub{max-width:720px;margin:0}
+.poll-badge{flex:none;color:#1d5c00;background:#f2f9e8;border:1px solid #bfe3a1;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.poll-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.poll-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:#fbfdfb;border:1.5px solid var(--line2);border-radius:14px;padding:18px 16px 16px;margin:0;color:var(--text);font:inherit;cursor:pointer;min-width:0;min-height:132px;box-shadow:none;transition:border-color .18s,background .18s,transform .18s}
+.poll-option:hover{transform:translateY(-2px);filter:none}
+.poll-option strong{font-size:19px;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word}
+.poll-option small{color:var(--muted);font-size:13.5px;line-height:1.5;font-weight:550}
+.poll-meter{display:inline-flex;gap:4px;align-items:flex-end;height:18px}
+.poll-meter i{display:block;width:7px;border-radius:3px;background:var(--accent-bright)}
+.poll-meter i:nth-child(1){height:7px}.poll-meter i:nth-child(2){height:11px}.poll-meter i:nth-child(3){height:14px}.poll-meter i:nth-child(4){height:18px}
+.poll-meter i.off{background:#d7e0d7}
+.poll-option.is-bearish .poll-meter i{background:#e8a13a}
+.poll-option.is-bearish .poll-meter i.off{background:#d7e0d7}
+.poll-meter.cooked i{background:var(--neg)}
+.poll-your{display:none;margin-top:auto;color:inherit;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.poll-option.selected .poll-your{display:block}
+.poll-option.is-super.selected{background:#1d5c00;border-color:#1d5c00;color:#ffffff}
+.poll-option.is-super.selected small{color:#d9efc4}
+.poll-option.is-bullish.selected{background:#e6f4d7;border-color:var(--accent)}
+.poll-option.is-bearish.selected{background:#fff4e0;border-color:#e8a13a}
+.poll-option.is-cooked.selected{background:#fdecea;border-color:var(--neg)}
+.poll-option:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.poll-result{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--accent-bright);border-radius:12px;background:#fbfdfb;padding:20px 22px}
+.poll-result[hidden]{display:none}
+.poll-result-kicker{color:var(--accent);font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.poll-result h3{font-size:clamp(20px,2.4vw,27px);line-height:1.2;letter-spacing:-.015em;margin:0 0 9px;color:var(--text)}
+.poll-result p{color:#33413a;line-height:1.65;margin:0 0 12px;max-width:820px}
+.poll-result .note{color:var(--muted);margin:14px 0 0}
+.poll-compare{max-width:640px;margin-top:16px}
+.poll-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;border-top:1px solid var(--line)}
+.poll-row span{color:var(--muted);font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.poll-row strong{font-size:17px;text-align:right}
+.poll-bar{position:relative;height:12px;border-radius:99px;background:#f6d9d4;margin-top:12px;overflow:visible}
+.poll-bar i{display:block;height:100%;border-radius:99px;background:var(--accent-bright);transition:width .8s ease}
+.poll-bar em{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--text);border-radius:2px}
+.poll-scale{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;font-weight:700;margin-top:7px}
+.poll-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-top:16px}
+.poll-foot .note{max-width:760px;margin:0}
+.poll-clear{flex:none;margin:0;padding:10px 16px}
+.poll-clear[hidden]{display:none}
+body.embed .sentiment-poll{display:none!important}
+@media(max-width:900px){.poll-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sentiment-poll{padding:20px 16px}.poll-option{min-height:124px;padding:15px 13px}.poll-option strong{font-size:17px}.poll-result{padding:17px 16px}.poll-clear{width:100%}}
+@media(prefers-reduced-motion:reduce){.poll-option,.poll-bar i{transition:none}.poll-option:hover{transform:none}}
+/* Adjacent fix found while screenshot-checking the poll: the route rule
+   body[data-route] [data-view]{display:block} outranked .market-strip's
+   display:grid, so the strip stacked vertically instead of sitting in
+   five columns (two on mobile). Restore the intended grid on overview. */
+body[data-route="overview"] .market-strip{display:grid}

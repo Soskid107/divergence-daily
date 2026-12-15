@@ -44,7 +44,42 @@ function parsePools(json){
    price_change_24h_pct:a.price_change_percentage&&a.price_change_percentage.h24!=null?Number(a.price_change_percentage.h24):null};})
   .filter(x=>x.reserve_usd!=null||x.volume_24h_usd!=null);
 }
-if(typeof module!=="undefined")module.exports={cohortScore,clamp,COHORTS,isThinPool,parsePools,THIN_POOL_USD,sinceDiff,evidenceUrl};
+// Sentiment poll: your feeling vs market breadth. Static site, no vote
+// server, so the vote lives in localStorage for today only and no crowd
+// total is ever shown or invented.
+const POLL_OPTIONS={
+ "super-bullish":{label:"Super bullish",score:2},
+ "bullish":{label:"Bullish",score:1},
+ "bearish":{label:"Bearish",score:-1},
+ "cooked":{label:"We are cooked!",score:-2}};
+function pollDayKey(d){const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function parsePollVote(raw,today){
+ try{const v=typeof raw==="string"?JSON.parse(raw):raw;
+  if(v&&POLL_OPTIONS[v.vote]&&v.date===(today||pollDayKey()))return v.vote;}catch(e){}
+ return null;}
+function pollMessage(vote,breadth){
+ const opt=POLL_OPTIONS[vote];if(!opt)return null;
+ if(!breadth||breadth.green==null||!breadth.n)
+  return {headline:"Vote saved: "+opt.label+".",
+   body:"The market read is still loading. When it lands, this panel puts your feeling next to the coins themselves."};
+ const green=Math.round(breadth.green),count=breadth.count,n=breadth.n;
+ const median=breadth.median==null?"":", typical coin "+(breadth.median>0?"+":"")+Number(breadth.median).toFixed(1)+"%";
+ const fact="Only "+count+" of "+n+" counted coins are up over 30 days ("+green+" of 100"+median+").";
+ const factUp=count+" of "+n+" counted coins are up over 30 days ("+green+" of 100"+median+").";
+ const weak=green<35,healthy=green>=50;
+ if(opt.score>0&&weak)return {headline:"You feel bullish. The coins do not, yet.",
+  body:fact+" That gap between your feeling and the breadth is the divergence this page exists to show. Busy does not mean winning."};
+ if(opt.score>0&&healthy)return {headline:"You feel bullish, and breadth agrees.",
+  body:factUp+" This is what a broad move looks like, not one token carrying the story."};
+ if(opt.score>0)return {headline:"You feel bullish. The market is in between.",
+  body:factUp+" Not weak, not broad yet. The flip line is 50 of 100 up over 30 days."};
+ if(opt.score<0&&weak)return {headline:vote==="cooked"?"Cooked feeling. The coins back you up.":"You feel bearish, and breadth agrees.",
+  body:fact+" Your caution matches the tape. The question now is what would change it: breadth back to 50 of 100."};
+ if(opt.score<0&&healthy)return {headline:"You feel bearish. The coins disagree.",
+  body:factUp+" That gap cuts the other way. Either breadth is early, or your caution is. Watch whether it holds."};
+ return {headline:"You feel bearish. The market is in between.",
+  body:factUp+" Not broad enough to prove you wrong, not weak enough to prove you right."};}
+if(typeof module!=="undefined")module.exports={cohortScore,clamp,COHORTS,isThinPool,parsePools,THIN_POOL_USD,sinceDiff,evidenceUrl,POLL_OPTIONS,pollDayKey,parsePollVote,pollMessage};
 const $=id=>document.getElementById(id);
 const REDUCED=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let CALM=false;try{CALM=localStorage.getItem("divergence-mode")==="calm";}catch(e){}
@@ -303,7 +338,7 @@ function render(markets,trending,global,chart,net,cached,cohortCoins){
   localStorage.setItem("divergence-daily",JSON.stringify({ts,g30:a.win["30d"].green.toFixed(0),tps:net.tps?net.tps.toFixed(0):null,verdict}));
  }catch(e){}
  renderTrust(); drawShare(); renderAct();
- drawHist(a); generate(); updateEmbed(); saveArchiveEntry(a,net,verdict,ts,cached);
+ drawHist(a); generate(); updateEmbed(); saveArchiveEntry(a,net,verdict,ts,cached); renderPoll();
 }
 
 function ageText(ms){
@@ -641,3 +676,39 @@ function renderMovers(){if(!STATE||!STATE.moverCoins||!$("movers"))return;
 (function(){const s=$("coinSearch");if(s)s.addEventListener("input",renderMovers);
  addEventListener("keydown",e=>{const tag=(e.target&&e.target.tagName)||"";if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(e.key==="/"||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();location.hash="#/findings";setTimeout(()=>{const el=$("coinSearch");if(el)el.focus();},60);}});})();
+
+// Sentiment poll wiring: local vote only, change or clear any time.
+function pollVote(){try{return parsePollVote(localStorage.getItem("divergence-sentiment-v1"));}catch(e){return null;}}
+function renderPoll(){
+ const box=$("pollResult");if(!box)return;
+ const vote=pollVote();
+ document.querySelectorAll(".poll-option").forEach(b=>{
+  const on=b.dataset.poll===vote;
+  b.classList.toggle("selected",on);
+  b.setAttribute("aria-pressed",on?"true":"false");});
+ const clear=$("pollClear");if(clear)clear.hidden=!vote;
+ if(!vote){box.hidden=true;box.innerHTML="";return;}
+ const w=STATE&&STATE.a?STATE.a.win["30d"]:null;
+ const msg=pollMessage(vote,w?{count:w.count,n:w.n,green:w.green,median:w.median}:null);
+ const src=STATE?(STATE.cached?"labelled cached sample":"live read"):"loading";
+ const bar=w?`<div class="poll-compare">
+   <div class="poll-row"><span>Your feeling</span><strong>${esc(POLL_OPTIONS[vote].label)}</strong></div>
+   <div class="poll-row"><span>Coins up · 30d</span><strong>${w.count} of ${w.n} (${Math.round(w.green)}%)</strong></div>
+   <div class="poll-bar" role="img" aria-label="${Math.round(w.green)} of 100 counted coins up over 30 days, healthy line at 50"><i style="width:${clamp(w.green,0,100)}%"></i><em aria-hidden="true"></em></div>
+   <div class="poll-scale" aria-hidden="true"><span>0</span><span>Healthy line · 50</span><span>100</span></div>
+  </div>`:"";
+ box.innerHTML=`<p class="poll-result-kicker">Your call vs the market · ${src}</p><h3>${esc(msg.headline)}</h3><p>${esc(msg.body)}</p>${bar}<p class="note">Tap another option to change your vote. No crowd total is shown, because this static page has no vote server to count one honestly.</p>`;
+ box.hidden=false;
+}
+(function(){
+ const opts=document.querySelectorAll(".poll-option");
+ if(!opts.length)return;
+ opts.forEach(b=>b.addEventListener("click",()=>{
+  try{localStorage.setItem("divergence-sentiment-v1",JSON.stringify({vote:b.dataset.poll,date:pollDayKey()}));}catch(e){}
+  renderPoll();}));
+ const clear=$("pollClear");
+ if(clear)clear.addEventListener("click",()=>{
+  try{localStorage.removeItem("divergence-sentiment-v1");}catch(e){}
+  renderPoll();});
+ renderPoll();
+})();

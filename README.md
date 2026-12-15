@@ -51,6 +51,11 @@ comparison, not any single day's figures.
   not a price quote.
 - **My coins.** A watchlist stored only in your browser, with 24-hour and
   7-day moves from the same market snapshot.
+- **Sentiment poll.** "How bullish are you about the market?" Super bullish,
+  Bullish, Bearish, or We are cooked. The vote is stored only in your
+  browser for that day, and the page puts your feeling next to 30-day
+  breadth. This is a static site with no vote server, so no crowd total is
+  shown. A made-up percentage would be worse than none.
 - **Since yesterday.** The page saves a dated snapshot in your browser and
   compares the next visit against it. The first visit is labelled a
   baseline day. Nothing is backfilled.
@@ -147,6 +152,7 @@ than opening the file directly, because the page fetches the sample JSON.
 node --check js/app.js
 node tests/worked-example.js   # cohort score worked example, expects 0.925
 node tests/consensus.js        # since-yesterday diff, evidence link, thin-pool check
+node tests/poll.js             # sentiment poll messages, no fake crowd total
 ```
 
 ## Repo contents
@@ -156,7 +162,7 @@ node tests/consensus.js        # since-yesterday diff, evidence link, thin-pool 
 - `.env.example` - documents that no key is required.
 - `sample/` - labelled fallback snapshots and sample output captured
   14 December 2026.
-- `tests/` - the two checks above.
+- `tests/` - the checks above.
 - `assets/` - page images and screenshots.
 
 The demo video is linked from the Superteam submission. Video files and

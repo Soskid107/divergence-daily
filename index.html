@@ -81,6 +81,27 @@
 <div><span>Parked digital dollars</span><strong id="stripStable">—</strong><small>of headline cap</small></div>
 <div><span>Global market cap</span><strong id="stripGlobal">—</strong><small id="stripGlobalSub">24h</small></div>
 </section>
+<section class="sentiment-poll reveal" data-view="overview" aria-labelledby="pollTitle">
+ <div class="poll-head">
+  <div>
+   <p class="eyebrow-sm">Your call · feeling vs breadth</p>
+   <h2 id="pollTitle">How bullish are you about the market?</h2>
+   <p class="plain-sub">Pick one. Then we put your feeling next to the coins themselves, so you can see whether you agree with the market or diverge from it.</p>
+  </div>
+  <span class="poll-badge">Today's call</span>
+ </div>
+ <div class="poll-options" role="group" aria-label="Market sentiment vote">
+  <button class="poll-option is-super" type="button" data-poll="super-bullish" aria-pressed="false"><span class="poll-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Super bullish</strong><small>Full send. The market rips from here.</small><span class="poll-your" aria-hidden="true">✓ Your vote</span></button>
+  <button class="poll-option is-bullish" type="button" data-poll="bullish" aria-pressed="false"><span class="poll-meter" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span><strong>Bullish</strong><small>Up from here, even if it is messy.</small><span class="poll-your" aria-hidden="true">✓ Your vote</span></button>
+  <button class="poll-option is-bearish" type="button" data-poll="bearish" aria-pressed="false"><span class="poll-meter" aria-hidden="true"><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span><strong>Bearish</strong><small>Down or chop. Protect capital first.</small><span class="poll-your" aria-hidden="true">✓ Your vote</span></button>
+  <button class="poll-option is-cooked" type="button" data-poll="cooked" aria-pressed="false"><span class="poll-meter cooked" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>We are cooked!</strong><small>Pain first. Wake me up later.</small><span class="poll-your" aria-hidden="true">✓ Your vote</span></button>
+ </div>
+ <div id="pollResult" class="poll-result" role="status" aria-live="polite" hidden></div>
+ <div class="poll-foot">
+  <p class="note">Your vote is saved on this device for today only, and you can change it any time. This is a static page with no vote server, so there is no crowd total to show. We would rather show no number than a made-up one.</p>
+  <button id="pollClear" class="ghost poll-clear" type="button" hidden>Clear my vote</button>
+ </div>
+</section>
 <section id="overview" class="overview reveal" data-view="overview" aria-label="Overview">
 <div class="overview-head"><div><p class="eyebrow-sm">Detailed overview</p><h2>Today in one screen</h2><p class="plain-sub">The verdict and key numbers first. Open a menu item for the full proof, tools, and receipts behind each number.</p></div><a class="overview-cta" href="#/act">Act today →</a></div>
 <div class="overview-grid">
